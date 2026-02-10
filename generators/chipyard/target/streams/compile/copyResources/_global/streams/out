@@ -1,0 +1,11 @@
+[0m[[0m[0mdebug[0m] [0m[0mCopy resource mappings: [0m
+[0m[[0m[0mdebug[0m] [0m[0m	(/home/zzkk99/chipyard/generators/chipyard/src/main/resources/csrc/spiketile_dtm.h,/home/zzkk99/chipyard/generators/chipyard/target/scala-2.13/classes/csrc/spiketile_dtm.h)[0m
+[0m[[0m[0mdebug[0m] [0m[0m	(/home/zzkk99/chipyard/generators/chipyard/src/main/resources/csrc/spiketile.cc,/home/zzkk99/chipyard/generators/chipyard/target/scala-2.13/classes/csrc/spiketile.cc)[0m
+[0m[[0m[0mdebug[0m] [0m[0m	(/home/zzkk99/chipyard/generators/chipyard/src/main/resources/csrc/spiketile_tsi.h,/home/zzkk99/chipyard/generators/chipyard/target/scala-2.13/classes/csrc/spiketile_tsi.h)[0m
+[0m[[0m[0mdebug[0m] [0m[0m	(/home/zzkk99/chipyard/generators/chipyard/src/main/resources/vsrc/spiketile.v,/home/zzkk99/chipyard/generators/chipyard/target/scala-2.13/classes/vsrc/spiketile.v)[0m
+[0m[[0m[0mdebug[0m] [0m[0m	(/home/zzkk99/chipyard/generators/chipyard/src/main/resources/vsrc/GCDMMIOBlackBox.v,/home/zzkk99/chipyard/generators/chipyard/target/scala-2.13/classes/vsrc/GCDMMIOBlackBox.v)[0m
+[0m[[0m[0mdebug[0m] [0m[0m	(/home/zzkk99/chipyard/generators/chipyard/src/main/resources/vsrc/ClockDividerN.sv,/home/zzkk99/chipyard/generators/chipyard/target/scala-2.13/classes/vsrc/ClockDividerN.sv)[0m
+[0m[[0m[0mdebug[0m] [0m[0m	(/home/zzkk99/chipyard/generators/chipyard/src/main/resources/vsrc/Analog.v,/home/zzkk99/chipyard/generators/chipyard/target/scala-2.13/classes/vsrc/Analog.v)[0m
+[0m[[0m[0mdebug[0m] [0m[0m	(/home/zzkk99/chipyard/generators/chipyard/src/main/resources/hls/Makefile,/home/zzkk99/chipyard/generators/chipyard/target/scala-2.13/classes/hls/Makefile)[0m
+[0m[[0m[0mdebug[0m] [0m[0m	(/home/zzkk99/chipyard/generators/chipyard/src/main/resources/hls/HLSAccel.cpp,/home/zzkk99/chipyard/generators/chipyard/target/scala-2.13/classes/hls/HLSAccel.cpp)[0m
+[0m[[0m[0mdebug[0m] [0m[0m	(/home/zzkk99/chipyard/generators/chipyard/src/main/resources/hls/run_hls.tcl,/home/zzkk99/chipyard/generators/chipyard/target/scala-2.13/classes/hls/run_hls.tcl)[0m

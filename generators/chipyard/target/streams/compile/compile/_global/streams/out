@@ -1,0 +1,303 @@
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/TestSuites.scala:60:36: procedure syntax is deprecated: instead, add `: Unit =` to explicitly declare `addSuite`'s return type [quickfixable][0m
+[0m[[0m[33mwarn[0m] [0m[0m  def addSuite(s: RocketTestSuite) { suites += (s.makeTargetName -> s) }[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                   ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/TestSuites.scala:61:42: procedure syntax is deprecated: instead, add `: Unit =` to explicitly declare `addSuites`'s return type [quickfixable][0m
+[0m[[0m[33mwarn[0m] [0m[0m  def addSuites(s: Seq[RocketTestSuite]) { s.foreach(addSuite) }[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                         ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/unittest/UnitTestSuite.scala:7:57: Auto-application to `()` is deprecated. Supply the empty argument list `()` explicitly to invoke method serialize_cHeader,[0m
+[0m[[0m[33mwarn[0m] [0m[0mor remove the empty argument list from its definition (Java-defined methods are exempt).[0m
+[0m[[0m[33mwarn[0m] [0m[0mIn Scala 3, an unapplied method like this will be eta-expanded into a function. [quickfixable][0m
+[0m[[0m[33mwarn[0m] [0m[0m  ElaborationArtefacts.add("plusArgs", PlusArgArtefacts.serialize_cHeader)[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                                        ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Generator.scala:3:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.{StageMain}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/upf/UPFAspect.scala:5:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.{AnnotationSeq}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/ChipyardAnnotations.scala:7:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.annotations.{Annotation, NoTargetAnnotation}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/ChipyardAnnotations.scala:8:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.{HasShellOptions, ShellOption, Unserializable}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/ChipyardCli.scala:6:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.Shell[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/ChipyardStage.scala:7:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.{Shell}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/ChipyardStage.scala:8:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.Viewer.view[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/ChipyardStage.scala:9:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.{AnnotationSeq}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/ChipyardStage.scala:10:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.{Phase, PhaseManager, Shell, Dependency}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/package.scala:5:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.AnnotationSeq[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/package.scala:6:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.OptionsView[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/AddDefaultTests.scala:11:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.AnnotationSeq[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/AddDefaultTests.scala:12:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.annotations.{Annotation, NoTargetAnnotation}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/AddDefaultTests.scala:13:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options._[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/AddDefaultTests.scala:14:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.Viewer._[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/Checks.scala:5:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.AnnotationSeq[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/Checks.scala:6:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.annotations.Annotation[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/Checks.scala:7:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.{OptionsException, Phase, TargetDirAnnotation}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/GenerateArtefacts.scala:5:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.AnnotationSeq[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/GenerateArtefacts.scala:6:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.{Dependency, Phase, StageOptions}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/GenerateArtefacts.scala:7:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.Viewer.view[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/GenerateFirrtlAnnos.scala:5:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.AnnotationSeq[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/GenerateFirrtlAnnos.scala:6:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.annotations.{JsonProtocol}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/GenerateFirrtlAnnos.scala:7:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.Viewer.view[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/GenerateFirrtlAnnos.scala:8:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options._[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/GenerateTestSuiteMakefrags.scala:8:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.AnnotationSeq[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/GenerateTestSuiteMakefrags.scala:9:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.annotations.{Annotation, NoTargetAnnotation}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/GenerateTestSuiteMakefrags.scala:10:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.{Phase, StageOptions, Unserializable, Dependency}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/GenerateTestSuiteMakefrags.scala:11:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.Viewer.view[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/LegacyFirrtl2.scala:4:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.PhaseManager.PhaseDependency[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/LegacyFirrtl2.scala:5:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.{Shell}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/LegacyFirrtl2.scala:6:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.Viewer.view[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/LegacyFirrtl2.scala:7:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.{AnnotationSeq}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/LegacyFirrtl2.scala:8:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.stage.{FirrtlCircuitAnnotation}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/LegacyFirrtl2.scala:9:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.{Phase, PhaseManager, Shell, Stage, StageError, StageMain, Dependency, StageOptions}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/PreElaboration.scala:7:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.AnnotationSeq[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/PreElaboration.scala:8:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.Viewer.view[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/PreElaboration.scala:9:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.{Dependency, Phase, StageOptions}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/PreservesAll.scala:3:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.AnnotationSeq[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/PreservesAll.scala:4:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.{Dependency, DependencyManagerException, Phase, PhaseManager}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/TransformAnnotations.scala:6:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.AnnotationSeq[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/TransformAnnotations.scala:7:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.Viewer.view[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/tools/stage/src/main/scala/phases/TransformAnnotations.scala:8:8: Importing from firrtl is deprecated as of Chisel's 3.6.0 release.[0m
+[0m[[0m[33mwarn[0m] [0m[0mimport firrtl.options.{Dependency, Phase}[0m
+[0m[[0m[33mwarn[0m] [0m[0m       ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/ChipTop.scala:15:33: type LazyModule in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0mcase object BuildSystem extends Field[Parameters => LazyModule]((p: Parameters) => new DigitalTop()(p))[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/ChipTop.scala:24:47: type LazyModule in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0mclass ChipTop(implicit p: Parameters) extends LazyModule with BindingScope[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                              ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/ChipTop.scala:24:63: type BindingScope in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.BindingScope[0m
+[0m[[0m[33mwarn[0m] [0m[0mclass ChipTop(implicit p: Parameters) extends LazyModule with BindingScope[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                                              ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/ChipTop.scala:27:25: value LazyModule in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m  lazy val lazySystem = LazyModule(p(BuildSystem)(p)).suggestName("system")[0m
+[0m[[0m[33mwarn[0m] [0m[0m                        ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/ChipTop.scala:33:20: type LazyModuleImpLike in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m  lazy val module: LazyModuleImpLike = new LazyRawModuleImp(this) with DontTouch {  }[0m
+[0m[[0m[33mwarn[0m] [0m[0m                   ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/ChipTop.scala:33:44: type LazyRawModuleImp in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m  lazy val module: LazyModuleImpLike = new LazyRawModuleImp(this) with DontTouch {  }[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                           ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/SpikeTile.scala:137:18: type SimpleDevice in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.SimpleDevice[0m
+[0m[[0m[33mwarn[0m] [0m[0m  val cpuDevice: SimpleDevice = new SimpleDevice("cpu", Seq("ucb-bar,spike", "riscv")) {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                 ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/SpikeTile.scala:137:37: type SimpleDevice in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.SimpleDevice[0m
+[0m[[0m[33mwarn[0m] [0m[0m  val cpuDevice: SimpleDevice = new SimpleDevice("cpu", Seq("ucb-bar,spike", "riscv")) {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                    ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/SpikeTile.scala:138:32: value ResourceAnchors in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.ResourceAnchors[0m
+[0m[[0m[33mwarn[0m] [0m[0m    override def parent = Some(ResourceAnchors.cpus)[0m
+[0m[[0m[33mwarn[0m] [0m[0m                               ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/SpikeTile.scala:139:38: type ResourceBindings in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.ResourceBindings[0m
+[0m[[0m[33mwarn[0m] [0m[0m    override def describe(resources: ResourceBindings): Description = {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                     ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/SpikeTile.scala:139:57: type Description in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.Description[0m
+[0m[[0m[33mwarn[0m] [0m[0m    override def describe(resources: ResourceBindings): Description = {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                                        ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/SpikeTile.scala:141:7: value Description in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.Description[0m
+[0m[[0m[33mwarn[0m] [0m[0m      Description(name, mapping ++[0m
+[0m[[0m[33mwarn[0m] [0m[0m      ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/SpikeTile.scala:148:3: value ResourceBinding in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.ResourceBinding[0m
+[0m[[0m[33mwarn[0m] [0m[0m  ResourceBinding {[0m
+[0m[[0m[33mwarn[0m] [0m[0m  ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/SpikeTile.scala:149:5: value Resource in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.Resource[0m
+[0m[[0m[33mwarn[0m] [0m[0m    Resource(cpuDevice, "reg").bind(ResourceAddress(tileId))[0m
+[0m[[0m[33mwarn[0m] [0m[0m    ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/SpikeTile.scala:149:37: value ResourceAddress in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.ResourceAddress[0m
+[0m[[0m[33mwarn[0m] [0m[0m    Resource(cpuDevice, "reg").bind(ResourceAddress(tileId))[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                    ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/SpikeTile.scala:169:22: type MemoryDevice in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.MemoryDevice[0m
+[0m[[0m[33mwarn[0m] [0m[0m    val device = new MemoryDevice[0m
+[0m[[0m[33mwarn[0m] [0m[0m                     ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/SpikeTile.scala:495:16: method apply in class View is deprecated (since CDE 0.1): up(XYZ, site) is no longer necessary; remove the superfluous site argument[0m
+[0m[[0m[33mwarn[0m] [0m[0m    val prev = up(TilesLocated(InSubsystem), site)[0m
+[0m[[0m[33mwarn[0m] [0m[0m               ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Subsystem.scala:32:5: value ResourceBinding in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.ResourceBinding[0m
+[0m[[0m[33mwarn[0m] [0m[0m    ResourceBinding {[0m
+[0m[[0m[33mwarn[0m] [0m[0m    ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Subsystem.scala:33:22: type Device in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.Device[0m
+[0m[[0m[33mwarn[0m] [0m[0m      val htif = new Device {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                     ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Subsystem.scala:34:33: type ResourceBindings in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.ResourceBindings[0m
+[0m[[0m[33mwarn[0m] [0m[0m        def describe(resources: ResourceBindings): Description = {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Subsystem.scala:34:52: type Description in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.Description[0m
+[0m[[0m[33mwarn[0m] [0m[0m        def describe(resources: ResourceBindings): Description = {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                                   ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Subsystem.scala:36:11: value Description in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.Description[0m
+[0m[[0m[33mwarn[0m] [0m[0m          Description("htif", Map([0m
+[0m[[0m[33mwarn[0m] [0m[0m          ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Subsystem.scala:40:7: value Resource in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.Resource[0m
+[0m[[0m[33mwarn[0m] [0m[0m      Resource(htif, "compat").bind(ResourceString("ucb,htif0"))[0m
+[0m[[0m[33mwarn[0m] [0m[0m      ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Subsystem.scala:40:37: value ResourceString in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.ResourceString[0m
+[0m[[0m[33mwarn[0m] [0m[0m      Resource(htif, "compat").bind(ResourceString("ucb,htif0"))[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                    ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Subsystem.scala:52:26: type Device in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.Device[0m
+[0m[[0m[33mwarn[0m] [0m[0m        val chosen = new Device {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                         ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Subsystem.scala:53:35: type ResourceBindings in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.ResourceBindings[0m
+[0m[[0m[33mwarn[0m] [0m[0m          def describe(resources: ResourceBindings): Description = {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                  ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Subsystem.scala:53:54: type Description in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.Description[0m
+[0m[[0m[33mwarn[0m] [0m[0m          def describe(resources: ResourceBindings): Description = {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                                     ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Subsystem.scala:55:13: value Description in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.Description[0m
+[0m[[0m[33mwarn[0m] [0m[0m            Description("chosen", resources("uart").headOption.map { case Binding(_, value) =>[0m
+[0m[[0m[33mwarn[0m] [0m[0m            ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Subsystem.scala:60:9: value ResourceBinding in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.ResourceBinding[0m
+[0m[[0m[33mwarn[0m] [0m[0m        ResourceBinding {[0m
+[0m[[0m[33mwarn[0m] [0m[0m        ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Subsystem.scala:61:32: value Resource in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.Resource[0m
+[0m[[0m[33mwarn[0m] [0m[0m          t.uarts.foreach(u => Resource(chosen, "uart").bind(ResourceAlias(u.device.label)))[0m
+[0m[[0m[33mwarn[0m] [0m[0m                               ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/Subsystem.scala:61:62: value ResourceAlias in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.ResourceAlias[0m
+[0m[[0m[33mwarn[0m] [0m[0m          t.uarts.foreach(u => Resource(chosen, "uart").bind(ResourceAlias(u.device.label)))[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                                             ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/System.scala:61:28: type MemoryDevice in package diplomacy is deprecated (since rocketchip 2.0.0): Use freechips.rocketchip.resources.MemoryDevice[0m
+[0m[[0m[33mwarn[0m] [0m[0m  private val device = new MemoryDevice[0m
+[0m[[0m[33mwarn[0m] [0m[0m                           ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/System.scala:86:6: method DisableMonitors in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m    (DisableMonitors { implicit p => memTLNode :*= TLBuffer() }[0m
+[0m[[0m[33mwarn[0m] [0m[0m     ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/System.scala:92:16: value InModuleBody in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m  val mem_tl = InModuleBody { memTLNode.makeIOs() }[0m
+[0m[[0m[33mwarn[0m] [0m[0m               ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/TestSuites.scala:59:35: object ListMap in package mutable is deprecated (since 2.13.0): Use an immutable.ListMap assigned to a var instead of mutable.ListMap[0m
+[0m[[0m[33mwarn[0m] [0m[0m  val suites = collection.mutable.ListMap[String, RocketTestSuite]()[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                  ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/CanHaveClockTap.scala:22:47: value InModuleBody in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m  val clockTapIO = clockTapNode.map { node => InModuleBody {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                              ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockBinders.scala:26:51: value LazyModule in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m    val clockDivider  = system.prci_ctrl_domain { LazyModule(new TLClockDivider (baseAddress + 0x20000, tlbus.beatBytes, enable=enable)) }[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                                  ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockBinders.scala:27:51: value LazyModule in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m    val clockSelector = system.prci_ctrl_domain { LazyModule(new TLClockSelector(baseAddress + 0x30000, tlbus.beatBytes, enable=enable)) }[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                                  ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockBinders.scala:28:51: value LazyModule in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m    val pllCtrl       = system.prci_ctrl_domain { LazyModule(new FakePLLCtrl    (baseAddress + 0x40000, tlbus.beatBytes)) }[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                                  ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockBinders.scala:46:23: value BundleBridgeSink in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m    val pllCtrlSink = BundleBridgeSink[FakePLLCtrlBundle]()[0m
+[0m[[0m[33mwarn[0m] [0m[0m                      ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockBinders.scala:49:5: value InModuleBody in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m    InModuleBody {[0m
+[0m[[0m[33mwarn[0m] [0m[0m    ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockBinders.scala:86:5: value InModuleBody in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m    InModuleBody {[0m
+[0m[[0m[33mwarn[0m] [0m[0m    ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockBinders.scala:110:33: value LazyModule in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m    val clockGroupsAggregator = LazyModule(new ClockGroupAggregator("single_clock"))[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockBinders.scala:114:5: value InModuleBody in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m    InModuleBody {[0m
+[0m[[0m[33mwarn[0m] [0m[0m    ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockGroupCombiner.scala:18:48: type ValName in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m  def apply()(implicit p: Parameters, valName: ValName): ClockGroupAdapterNode = {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                               ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockGroupCombiner.scala:19:5: value LazyModule in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m    LazyModule(new ClockGroupCombiner()).node[0m
+[0m[[0m[33mwarn[0m] [0m[0m    ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockGroupCombiner.scala:41:70: type LazyModule in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0mclass ClockGroupCombiner(implicit p: Parameters, v: ValName) extends LazyModule {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                                                     ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockGroupCombiner.scala:41:53: type ValName in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0mclass ClockGroupCombiner(implicit p: Parameters, v: ValName) extends LazyModule {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                                    ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockGroupCombiner.scala:68:25: type LazyRawModuleImp in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m  lazy val module = new LazyRawModuleImp(this) {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                        ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockGroupNamePrefixer.scala:12:38: method apply in class View is deprecated (since CDE 0.1): up(XYZ, site) is no longer necessary; remove the superfluous site argument[0m
+[0m[[0m[33mwarn[0m] [0m[0m  case ClockFrequencyAssignersKey => up(ClockFrequencyAssignersKey, site) ++[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                     ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockGroupNamePrefixer.scala:17:38: method apply in class View is deprecated (since CDE 0.1): up(XYZ, site) is no longer necessary; remove the superfluous site argument[0m
+[0m[[0m[33mwarn[0m] [0m[0m  case ClockFrequencyAssignersKey => up(ClockFrequencyAssignersKey, site) ++[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                     ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockGroupNamePrefixer.scala:29:49: type LazyModule in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m    implicit p: Parameters, v: ValName) extends LazyModule {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                                                ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockGroupNamePrefixer.scala:29:32: type ValName in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m    implicit p: Parameters, v: ValName) extends LazyModule {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                               ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m/home/zzkk99/chipyard/generators/chipyard/src/main/scala/clocking/ClockGroupNamePrefixer.scala:32:25: type LazyRawModuleImp in package diplomacy is deprecated (since rocketchip 2.0.0): Diplomacy has been split to a standalone library[0m
+[0m[[0m[33mwarn[0m] [0m[0m  lazy val module = new LazyRawModuleImp(this) {[0m
+[0m[[0m[33mwarn[0m] [0m[0m                        ^[0m
+[0m[[0m[33mwarn[0m] [0m[0m100 warnings found[0m
