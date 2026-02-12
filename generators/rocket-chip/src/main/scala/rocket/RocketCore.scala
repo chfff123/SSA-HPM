@@ -1210,7 +1210,11 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   val commitValid = t.valid && !t.exception
   val commitPC = t.iaddr
   val commitInst = t.insn
-  
+
+  // ======================================================================
+  // 提取指令字段
+  // ======================================================================
+
   val opcode = commitInst(6,0)
   val rdIdx = commitInst(11,7)
   val funct3 = commitInst(14,12)
@@ -1221,9 +1225,43 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   val OpJal = "b1101111".U(7.W)
   val OpJalr = "b1100111".U(7.W)
 
-  val isCall = (opcode === OpJal && rdIdx === raIdx)||(opcode === OpJalr && rdIdx === raIdx)
-  val isRet  = (opcode === OpJalr && rdIdx === 0.U && rs1Idx === raIdx)
+  val isRVC = commitInst(1,0) =/= "b11".U
 
+  //=======================================================================
+  //识别压缩的call/ret 指令
+  //=======================================================================
+  val cQuadrant = commitInst(1,0)
+  val cFunct3   = commitInst(15,13)
+
+  val isCjr =
+  isRVC &&
+  (cQuadrant === "b10".U) &&
+  (cFunct3   === "b100".U) &&
+  (commitInst(12)  === 0.U) &&
+  (commitInst(11,7)  === raIdx) &&
+  (commitInst(6,2) === 0.U)
+
+val isCjalr =
+  isRVC &&
+  (cQuadrant === "b10".U) &&
+  (cFunct3   === "b100".U) &&
+  (commitInst(12)  === 1.U) &&
+  (commitInst(11,7)  =/= 0.U) &&
+  (commitInst(6,2) === 0.U)
+
+
+  //=======================================================================
+  //识别无压缩的call/ret 指令
+  //=======================================================================
+  val isCall32 = (!isRVC)&&((opcode === OpJal && rdIdx === raIdx)||(opcode === OpJalr && rdIdx === raIdx))
+  val isRet32  = (!isRVC)&&(opcode === OpJalr && rdIdx === 0.U && rs1Idx === raIdx)
+
+
+  //=======================================================================
+  //最终的 call/ret 信号
+  //=======================================================================
+  val isCall = isCjalr || isCall32
+  val isRet  = isCjr || isRet32
 
   // ======================================================================
   // SCStack（最小改动实现）
@@ -1233,7 +1271,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   val funcStack = Reg(Vec(FuncStackDepth, UInt(commitPC.getWidth.W)))
   val sp = RegInit(0.U(log2Ceil(FuncStackDepth+1).W))
 
-  //// <新增> 初始化 SCStack（避免随机值打印）
+  //初始化 SCStack
   when (reset.asBool) {
     for (i <- 0 until FuncStackDepth) {
       funcStack(i) := 0.U
