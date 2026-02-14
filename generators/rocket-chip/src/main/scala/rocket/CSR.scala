@@ -15,6 +15,10 @@ import scala.collection.mutable.LinkedHashMap
 import Instructions._
 import CustomInstructions._
 
+import freechips.rocketchip.rocket.ssahpm.SSAHPMConsts._
+import freechips.rocketchip.rocket.ssahpm._
+
+
 class MStatus extends Bundle {
   // not truly part of mstatus, but convenient
   val debug = Bool()
@@ -266,9 +270,22 @@ class CSRFileIO(hasBeu: Boolean)(implicit p: Parameters) extends CoreBundle
     val rdata = Output(Bits(xLen.W))
     val wdata = Input(Bits(xLen.W))
   }
-
+  //scbase
   val scbase = Output(UInt(xLen.W))
+  // 在 CSRFileIO 内新增：
 
+  val sc_enable = Output(Bool())
+
+  val sc_wen_arg0   = Input(Bool())
+  val sc_wdata_arg0 = Input(UInt(xLen.W))
+
+  val sc_wen_arg1   = Input(Bool())
+  val sc_wdata_arg1 = Input(UInt(xLen.W))
+
+  val sc_wen_type   = Input(Bool())
+  val sc_wdata_type = Input(UInt(2.W))
+
+  //end
   val decode = Vec(decodeWidth, new CSRDecodeIO)
 
   val csr_stall = Output(Bool()) // stall retire for wfi
@@ -395,8 +412,15 @@ class CSRFile(
   reset_mstatus.prv := PRV.M.U
   reset_mstatus.xs := (if (usingRoCC) 3.U else 0.U)
   val reg_mstatus = RegInit(reset_mstatus)
+  //scbasereg
   val reg_scbase = RegInit(0.U(xLen.W))
-
+  
+  // SSA-HPM 其它控制/传参寄存器
+  val reg_sc_ctrl = RegInit(0.U(xLen.W))  // bit0 = enable
+  val reg_sc_arg0 = RegInit(0.U(xLen.W))  // pipeline -> 参数0
+  val reg_sc_arg1 = RegInit(0.U(xLen.W))  // pipeline -> 参数1
+  val reg_sc_type = RegInit(0.U(2.W))     // 0=CALL, 1=RET
+  //end
   val new_prv = WireDefault(reg_mstatus.prv)
   reg_mstatus.prv := legalizePrivilege(new_prv)
 
@@ -798,7 +822,15 @@ class CSRFile(
 
 
   
-  read_mapping += (CSRs.SCBase -> reg_scbase)
+
+  // implementation-defined CSRs (SSA-HPM custom CSRs)
+  read_mapping += (CSRs.SCBase  -> reg_scbase)
+  read_mapping += (CSRs.SCCtrl  -> reg_sc_ctrl)
+  read_mapping += (CSRs.SCArg0  -> reg_sc_arg0)
+  read_mapping += (CSRs.SCArg1  -> reg_sc_arg1)
+  // SCType 只有 2bit，读 CSR 必须扩展到 xLen
+  read_mapping += (CSRs.SCType  -> Cat(0.U((xLen-2).W), reg_sc_type))
+
 
   def generateCustomCSR(csr: CustomCSR, csr_io: CustomCSRIO) = {
     require(csr.mask >= 0 && csr.mask.bitLength <= xLen)
@@ -1170,8 +1202,6 @@ class CSRFile(
   io.status.cease := RegEnable(true.B, false.B, insn_cease)
   io.status.wfi := reg_wfi
 
-  io.scbase := reg_scbase
-
 
   for ((io, reg) <- io.customCSRs zip reg_custom) {
     io.wen := false.B
@@ -1233,9 +1263,16 @@ class CSRFile(
   val csr_wen = io.rw.cmd.isOneOf(CSR.S, CSR.C, CSR.W) && !io.rw_stall
   io.csrw_counter := Mux(coreParams.haveBasicCounters.B && csr_wen && (io.rw.addr.inRange(CSRs.mcycle.U, (CSRs.mcycle + CSR.nCtr).U) || io.rw.addr.inRange(CSRs.mcycleh.U, (CSRs.mcycleh + CSR.nCtr).U)), UIntToOH(io.rw.addr(log2Ceil(CSR.nCtr+nPerfCounters)-1, 0)), 0.U)
   when (csr_wen) {
-    when (decoded_addr(CSRs.SCBase)) {
-      reg_scbase := wdata
-    }
+    
+   // ===== SSA-HPM custom CSRs (software writes) =====
+   when (decoded_addr(CSRs.SCBase)) { reg_scbase := wdata }
+   when (decoded_addr(CSRs.SCCtrl)) { reg_sc_ctrl := wdata }
+   when (decoded_addr(CSRs.SCArg0)) { reg_sc_arg0 := wdata }
+   when (decoded_addr(CSRs.SCArg1)) { reg_sc_arg1 := wdata }
+   when (decoded_addr(CSRs.SCType)) { reg_sc_type := wdata(1,0) }
+
+   //end
+    
     val scause_mask = ((BigInt(1) << (xLen-1)) + 31).U /* only implement 5 LSBs and MSB */
     val satp_valid_modes = 0 +: (minPgLevels to pgLevels).map(new PTBR().pgLevelsToMode(_))
 
@@ -1538,6 +1575,14 @@ class CSRFile(
       }
     }
   }
+//io
+io.scbase := reg_scbase
+io.sc_enable := reg_sc_ctrl(0)
+
+when (io.sc_wen_arg0) { reg_sc_arg0 := io.sc_wdata_arg0 }
+when (io.sc_wen_arg1) { reg_sc_arg1 := io.sc_wdata_arg1 }
+when (io.sc_wen_type) { reg_sc_type := io.sc_wdata_type }
+//end
 
   def setCustomCSR(io: CustomCSRIO, csr: CustomCSR, reg: UInt) = {
     val mask = csr.mask.U(xLen.W)
