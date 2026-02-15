@@ -11,6 +11,8 @@ import freechips.rocketchip.tile._
 import freechips.rocketchip.util._
 import freechips.rocketchip.util.property
 import scala.collection.mutable.ArrayBuffer
+import freechips.rocketchip.rocket.ssahpm._
+
 
 case class RocketCoreParams(
   xLen: Int = 64,
@@ -341,6 +343,25 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   val csr = Module(new CSRFile(perfEvents, coreParams.customCSRs.decls, tile.roccCSRs.flatten, tile.rocketParams.beuAddr.isDefined))
   
   val SCBaseReg = csr.io.scbase  
+// =======================
+// SSA-HPM: pipeline -> CSR sideband wires (default 0)
+// =======================
+val sc_wen_arg0   = WireDefault(false.B)
+val sc_wdata_arg0 = WireDefault(0.U(xLen.W))
+val sc_wen_arg1   = WireDefault(false.B)
+val sc_wdata_arg1 = WireDefault(0.U(xLen.W))
+val sc_wen_type   = WireDefault(false.B)
+val sc_wdata_type = WireDefault(0.U(2.W))
+
+csr.io.sc_wen_arg0   := sc_wen_arg0
+csr.io.sc_wdata_arg0 := sc_wdata_arg0
+csr.io.sc_wen_arg1   := sc_wen_arg1
+csr.io.sc_wdata_arg1 := sc_wdata_arg1
+csr.io.sc_wen_type   := sc_wen_type
+csr.io.sc_wdata_type := sc_wdata_type
+
+val sc_enable = csr.io.sc_enable  // 来自 CSR: reg_sc_ctrl(0)
+
 
   val id_csr_en = id_ctrl.csr.isOneOf(CSR.S, CSR.C, CSR.W)
   val id_system_insn = id_ctrl.csr === CSR.I
@@ -619,7 +640,56 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     Mux(mem_ctrl.branch && mem_br_taken, ImmGen(IMM_SB, mem_reg_inst),
     Mux(mem_ctrl.jal, ImmGen(IMM_UJ, mem_reg_inst),
     Mux(mem_reg_rvc, 2.S, 4.S)))
-  val mem_npc = (Mux(mem_ctrl.jalr || mem_reg_sfence, encodeVirtualAddress(mem_reg_wdata, mem_reg_wdata).asSInt, mem_br_target) & (-2).S).asUInt
+  // =======================
+// SSA-HPM: detect CALL/RET at MEM stage (mem_reg_inst is expanded in Rocket)
+// =======================
+val mem_rd     = mem_reg_inst(11,7)
+val mem_rs1    = mem_reg_inst(19,15)
+val mem_funct3 = mem_reg_inst(14,12)
+val mem_immI   = mem_reg_inst(31,20)
+val raIdx   = 1.U(5.W)
+
+val mem_isCall = (mem_ctrl.jal  && mem_rd === raIdx) ||
+                 (mem_ctrl.jalr && mem_funct3 === 0.U && mem_rd === raIdx)
+
+val mem_isRet  = (mem_ctrl.jalr && mem_funct3 === 0.U &&
+                 mem_rd === 0.U && mem_rs1 === raIdx && mem_immI === 0.U)
+
+val mem_isCallRet = mem_isCall || mem_isRet
+
+// SCCodeTable entry address (virtual PC target)
+val sc_call_entry = (p(SCCodeTableBase) + p(SCCodeCallOff)).U(vaddrBitsExtended.W)
+val sc_ret_entry  = (p(SCCodeTableBase) + p(SCCodeRetOff)).U(vaddrBitsExtended.W)
+val sc_entry      = Mux(mem_isCall, sc_call_entry, sc_ret_entry) & (~1.U(vaddrBitsExtended.W))
+
+  val mem_npc_raw =
+  (Mux(mem_ctrl.jalr || mem_reg_sfence,
+       encodeVirtualAddress(mem_reg_wdata, mem_reg_wdata).asSInt,
+       mem_br_target) & (-2).S).asUInt
+
+// 触发条件：CSR 开启 + MEM 阶段确实是 call/ret + 无异常
+val sc_fire = sc_enable && mem_pc_valid && mem_isCallRet && !mem_reg_xcpt && !mem_reg_xcpt_interrupt
+
+// next PC: redirect to SCCodeTable entry
+val mem_npc = Mux(sc_fire, sc_entry, mem_npc_raw)
+when (sc_fire) {
+  // arg0: callee/ret target (用 mem_npc_raw，它是“原本要跳的目标”，不是 SCCodeTable)
+  val shifted = (mem_npc_raw >> 2).asUInt
+  val callee46 = Wire(UInt(46.W))
+  callee46 := (if (shifted.getWidth >= 46) shifted(45,0) else Cat(0.U((46-shifted.getWidth).W), shifted))
+
+  sc_wen_arg0   := true.B
+  sc_wdata_arg0 := Cat(0.U((xLen-46).W), callee46)
+
+  // arg1: callsite PC（这条 call/ret 指令的 PC）
+  sc_wen_arg1   := true.B
+  sc_wdata_arg1 := mem_reg_pc
+
+  // type: 0=CALL, 1=RET
+  sc_wen_type   := true.B
+  sc_wdata_type := Mux(mem_isCall, 0.U, 1.U)
+}
+
   val mem_wrong_npc =
     Mux(ex_pc_valid, mem_npc =/= ex_reg_pc,
     Mux(ibuf.io.inst(0).valid || ibuf.io.imem.valid, mem_npc =/= ibuf.io.pc, true.B))
@@ -628,7 +698,9 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   val mem_cfi = mem_ctrl.branch || mem_ctrl.jalr || mem_ctrl.jal
   val mem_cfi_taken = (mem_ctrl.branch && mem_br_taken) || mem_ctrl.jalr || mem_ctrl.jal
   val mem_direction_misprediction = mem_ctrl.branch && mem_br_taken =/= (usingBTB.B && mem_reg_btb_resp.taken)
-  val mem_misprediction = if (usingBTB) mem_wrong_npc else mem_cfi_taken
+  //val mem_misprediction = if (usingBTB) mem_wrong_npc else mem_cfi_taken
+  val mem_misprediction: Bool = if (usingBTB) mem_wrong_npc else mem_cfi_taken
+
   take_pc_mem := mem_reg_valid && !mem_reg_xcpt && (mem_misprediction || mem_reg_sfence)
 
   mem_reg_valid := !ctrl_killx
@@ -1220,7 +1292,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   val funct3 = commitInst(14,12)
   val rs1Idx = commitInst(19,15)
 
-  val raIdx = 1.U(5.W)
+  //val raIdx = 1.U(5.W)
 
   val OpJal = "b1101111".U(7.W)
   val OpJalr = "b1100111".U(7.W)

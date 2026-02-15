@@ -291,6 +291,9 @@ class CSRFileIO(hasBeu: Boolean)(implicit p: Parameters) extends CoreBundle
   val csr_stall = Output(Bool()) // stall retire for wfi
   val rw_stall = Output(Bool()) // stall rw, rw will have no effect while rw_stall
   val eret = Output(Bool())
+
+  val trap_return = Output(Bool())
+
   val singleStep = Output(Bool())
 
   val status = Output(new MStatus())
@@ -824,12 +827,12 @@ class CSRFile(
   
 
   // implementation-defined CSRs (SSA-HPM custom CSRs)
-  read_mapping += (CSRs.SCBase  -> reg_scbase)
-  read_mapping += (CSRs.SCCtrl  -> reg_sc_ctrl)
-  read_mapping += (CSRs.SCArg0  -> reg_sc_arg0)
-  read_mapping += (CSRs.SCArg1  -> reg_sc_arg1)
-  // SCType 只有 2bit，读 CSR 必须扩展到 xLen
-  read_mapping += (CSRs.SCType  -> Cat(0.U((xLen-2).W), reg_sc_type))
+
+  read_mapping += (SCBase  -> reg_scbase)
+  read_mapping += (SCCtrl  -> reg_sc_ctrl)
+  read_mapping += (SCArg0  -> reg_sc_arg0)
+  read_mapping += (SCArg1  -> reg_sc_arg1)
+  read_mapping += (SCType  -> Cat(0.U((xLen-2).W), reg_sc_type))
 
 
   def generateCustomCSR(csr: CustomCSR, csr_io: CustomCSRIO) = {
@@ -1038,6 +1041,9 @@ class CSRFile(
   io.hgatp := reg_hgatp
   io.vsatp := reg_vsatp
   io.eret := insn_call || insn_break || insn_ret
+  
+  io.trap_return := io.eret
+
   io.singleStep := reg_dcsr.step && !reg_debug
   io.status := reg_mstatus
   io.status.sd := io.status.fs.andR || io.status.xs.andR || io.status.vs.andR
@@ -1265,11 +1271,11 @@ class CSRFile(
   when (csr_wen) {
     
    // ===== SSA-HPM custom CSRs (software writes) =====
-   when (decoded_addr(CSRs.SCBase)) { reg_scbase := wdata }
-   when (decoded_addr(CSRs.SCCtrl)) { reg_sc_ctrl := wdata }
-   when (decoded_addr(CSRs.SCArg0)) { reg_sc_arg0 := wdata }
-   when (decoded_addr(CSRs.SCArg1)) { reg_sc_arg1 := wdata }
-   when (decoded_addr(CSRs.SCType)) { reg_sc_type := wdata(1,0) }
+   when (decoded_addr(SCBase)) { reg_scbase := wdata }
+   when (decoded_addr(SCCtrl)) { reg_sc_ctrl := wdata }
+   when (decoded_addr(SCArg0)) { reg_sc_arg0 := wdata }
+   when (decoded_addr(SCArg1)) { reg_sc_arg1 := wdata }
+   when (decoded_addr(SCType)) { reg_sc_type := wdata(1,0) }
 
    //end
     
@@ -1579,9 +1585,10 @@ class CSRFile(
 io.scbase := reg_scbase
 io.sc_enable := reg_sc_ctrl(0)
 
-when (io.sc_wen_arg0) { reg_sc_arg0 := io.sc_wdata_arg0 }
-when (io.sc_wen_arg1) { reg_sc_arg1 := io.sc_wdata_arg1 }
-when (io.sc_wen_type) { reg_sc_type := io.sc_wdata_type }
+when (reg_sc_ctrl(0) && io.sc_wen_arg0) { reg_sc_arg0 := io.sc_wdata_arg0 }
+when (reg_sc_ctrl(0) && io.sc_wen_arg1) { reg_sc_arg1 := io.sc_wdata_arg1 }
+when (reg_sc_ctrl(0) && io.sc_wen_type) { reg_sc_type := io.sc_wdata_type }
+
 //end
 
   def setCustomCSR(io: CustomCSRIO, csr: CustomCSR, reg: UInt) = {
