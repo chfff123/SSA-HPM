@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
  - Fix reshuffle mechanism
  - Fix vstart usage for memory operations
  - Fix fft, exp, softmax, roi_align performance
+ - Fix printf bug (missing characters) - UART and CTRL memory regions are now idempotent
+ - Start int reductions only if ALU result queue is empty
+ - Fix `acc_dispatcher` CVA6 bug for instructions with side effects
+ - Fix NaN/subnormal floating-point handling in opqueues
+ - Stall vfdiv/vfsqrt instructions following/preceding other fp instructions
 
 ### Added
 
@@ -28,6 +33,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
  - Add MMU interface between Ara and CVA6
  - Add virtual->physical address translation for Ara by sharing CVA6 MMU
  - Add Ara VLSU support for MMU exceptions
+ - Add multi-precision conv3d
 
 ### Changed
 
@@ -47,6 +53,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
  - VLEN is now a parameter of the ara architecture and does not depend on a define anymore
  - vlen_t, as a consequence, is now define within the architecture as a parameter/localparam
  - Refactor addrgen module
+ - Memory size is now constant with NrLanes
+ - Enable hierarchical verilation
+ - Bump AXI and common cells to solve verilation warnings
 
 ## 3.0.0 - 2023-09-08
 

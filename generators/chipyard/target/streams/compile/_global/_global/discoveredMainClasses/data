@@ -1,1 +1,1 @@
-["chipyard.ConfigFinder","chipyard.Generator"]
+["chipyard.ChipyardConfigFinder","chipyard.ConfigFinder","chipyard.Generator"]

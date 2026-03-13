@@ -22,9 +22,15 @@ extern "C" void *memory_init(
                              long long int line_size,
                              long long int id_bits,
                              long long int clock_hz,
-                             long long int mem_base
+                             long long int mem_base,
+                             int addr_bits
 			     )
 {
+    // in xcelium, while mem_base is a 40b unsigned param, when passed into a long long int DPI variable it becomes signed.
+    // mask off the upper address bits (since we enforce that only address bits worth of address space is available).
+    uint64_t mem_base_mask = (1ULL << addr_bits) - 1;
+    mem_base &= mem_base_mask;
+
     mm_t *mm;
     s_vpi_vlog_info info;
 
@@ -116,14 +122,14 @@ extern "C" void memory_tick(
         unsigned char w_valid,
         unsigned char *w_ready,
         int w_strb,
-        long long w_data,
+        const svOpenArrayHandle w_data,
         unsigned char w_last,
 
         unsigned char *r_valid,
         unsigned char r_ready,
         int *r_id,
         int *r_resp,
-        long long *r_data,
+        const svOpenArrayHandle r_data,
         unsigned char *r_last,
 
         unsigned char *b_valid,
@@ -132,6 +138,14 @@ extern "C" void memory_tick(
         int *b_resp)
 {
     mm_t *mm = (mm_t *) channel;
+
+    int w_data_bytes = svSize(w_data, 1);
+    unsigned char *w_data_arr = (unsigned char *) malloc(w_data_bytes * sizeof(char));
+    for (int i = 0; i < w_data_bytes; i++) {
+        const unsigned char* elem_ptr = static_cast<const unsigned char*>(svGetArrElemPtr1(w_data, i));
+        assert(elem_ptr != nullptr);
+        w_data_arr[i] = *elem_ptr;
+    }
 
     mm->tick(
         reset,
@@ -150,11 +164,13 @@ extern "C" void memory_tick(
 
         w_valid,
         w_strb,
-        &w_data,
+        w_data_arr,
         w_last,
 
         r_ready,
         b_ready);
+
+    free(w_data_arr);
 
     *ar_ready = mm->ar_ready();
     *aw_ready = mm->aw_ready();
@@ -162,7 +178,18 @@ extern "C" void memory_tick(
     *r_valid = mm->r_valid();
     *r_id = mm->r_id();
     *r_resp = mm->r_resp();
-    *r_data = *((long *) mm->r_data());
+
+    int r_data_bytes = svSize(r_data, 1);
+    #ifdef VERILATOR
+        for (int i = 0; i < r_data_bytes; i++) {
+            svPutBitArrElemVecVal(r_data, (const uint32_t *)(((char *) mm->r_data()) + i), i);
+        }
+    #else
+        for (int i = 0; i < r_data_bytes; i++) {
+            svPutBitArrElem(r_data, ((unsigned char *) mm->r_data())[i], i);
+        }
+    #endif
+
     *r_last = mm->r_last();
     *b_valid = mm->b_valid();
     *b_id = mm->b_id();

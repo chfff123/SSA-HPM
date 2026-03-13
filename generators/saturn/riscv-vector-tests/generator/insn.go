@@ -16,9 +16,10 @@ import (
 type insnFormat string
 
 type Option struct {
-	VLEN   VLEN
-	XLEN   XLEN
-	Repeat int
+	VLEN    VLEN
+	XLEN    XLEN
+	Repeat  int
+	Float16 bool
 }
 
 const minStride = -1 // Must be negative
@@ -60,6 +61,7 @@ type Insn struct {
 	Vxsat        bool       `toml:"vxsat"`
 	Tests        tests      `toml:"tests"`
 	Option       Option     `toml:"-"`
+	EGW          int        `toml:"-"`
 	TestData     *TestData
 }
 
@@ -83,6 +85,7 @@ const (
 	insnFormatVdVs2Imm     insnFormat = "vd,vs2,imm"
 	insnFormatVdVs2ImmV0   insnFormat = "vd,vs2,imm,v0"
 	insnFormatVdVs2ImmVm   insnFormat = "vd,vs2,imm,vm"
+	insnFormatVdVs2Uimm    insnFormat = "vd,vs2,uimm"
 	insnFormatVdVs2UimmVm  insnFormat = "vd,vs2,uimm,vm"
 	insnFormatVdVs1Vs2Vm   insnFormat = "vd,vs1,vs2,vm"
 	insnFormatVdRs1Vs2Vm   insnFormat = "vd,rs1,vs2,vm"
@@ -124,6 +127,7 @@ var formats = map[insnFormat]struct{}{
 	insnFormatVdVs2Imm:     {},
 	insnFormatVdVs2ImmV0:   {},
 	insnFormatVdVs2ImmVm:   {},
+	insnFormatVdVs2Uimm:    {},
 	insnFormatVdVs2UimmVm:  {},
 	insnFormatVdVs1Vs2Vm:   {},
 	insnFormatVdRs1Vs2Vm:   {},
@@ -189,6 +193,8 @@ func (i *Insn) genCodeCombinations(pos int) []string {
 		return i.genCodeVdVs2ImmV0(pos)
 	case insnFormatVdVs2ImmVm:
 		return i.genCodeVdVs2ImmVm(pos)
+	case insnFormatVdVs2Uimm:
+		return i.genCodeVdVs2Uimm(pos)
 	case insnFormatVdVs2UimmVm:
 		return i.genCodeVdVs2UimmVm(pos)
 	case insnFormatVdFs1Vs2Vm:
@@ -232,6 +238,7 @@ func (i *Insn) genCodeCombinations(pos int) []string {
 func ReadInsnFromToml(contents []byte, option Option) (*Insn, error) {
 	i := Insn{
 		Option:   option,
+		EGW:      int(option.XLEN),
 		TestData: &TestData{},
 	}
 
@@ -396,6 +403,16 @@ func (i *Insn) testCases(float bool, sew SEW) [][]any {
 			res = append(res, l)
 		}
 	case 16:
+		if float {
+			for _, c := range i.Tests.FSEW16 {
+				l := make([]any, len(c))
+				for b, op := range c {
+					l[b] = op
+				}
+				res = append(res, l)
+			}
+			break
+		}
 		for _, c := range i.Tests.SEW16 {
 			l := make([]any, len(c))
 			for b, op := range c {
@@ -476,6 +493,9 @@ csrci vxsat, 1
 func (i *Insn) combinations(lmuls []LMUL, sews []SEW, masks []bool, vxrms []VXRM) []combination {
 	res := make([]combination, 0)
 	for _, lmul := range lmuls {
+		if int(lmul)*int(i.Option.VLEN) < i.EGW {
+			continue
+		}
 		for _, sew := range sews {
 			if int(i.Option.XLEN) < int(sew) {
 				continue

@@ -205,16 +205,13 @@ class CVA6Tile private(
 }
 
 class CVA6TileModuleImp(outer: CVA6Tile) extends BaseTileModuleImp(outer){
-  // annotate the parameters
-  Annotated.params(this, outer.cva6Params)
-
   val debugBaseAddr = BigInt(0x0) // CONSTANT: based on default debug module
   val debugSz = BigInt(0x1000) // CONSTANT: based on default debug module
   val tohostAddr = BigInt(0x80001000L) // CONSTANT: based on default sw (assume within extMem region)
   val fromhostAddr = BigInt(0x80001040L) // CONSTANT: based on default sw (assume within extMem region)
 
   // have the main memory, bootrom, debug regions be executable
-  val bootromParams = p(BootROMLocated(InSubsystem)).get
+  val bootromParams = p(BootROMLocated(InSubsystem)).head
   val executeRegionBases = Seq(p(ExtMem).get.master.base,      bootromParams.address, debugBaseAddr, BigInt(0x0), BigInt(0x0))
   val executeRegionSzs   = Seq(p(ExtMem).get.master.size, BigInt(bootromParams.size),       debugSz, BigInt(0x0), BigInt(0x0))
   val executeRegionCnt   = executeRegionBases.length

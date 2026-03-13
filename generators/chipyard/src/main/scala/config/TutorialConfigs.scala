@@ -53,7 +53,6 @@ class TutorialMMIOConfig extends Config(
 
 // Tutorial Phase 5: Map a multicore heterogeneous SoC with multiple cores and memory-mapped accelerators
 class TutorialNoCConfig extends Config(
-  new chipyard.harness.WithDontTouchChipTopPorts(false) ++
   // Try changing the dimensions of the Mesh topology
   new constellation.soc.WithGlobalNoC(constellation.soc.GlobalNoCParams(
     NoCParams(
@@ -85,7 +84,6 @@ class TutorialNoCConfig extends Config(
   new chipyard.example.WithGCD ++
   new chipyard.harness.WithLoopbackNIC ++
   new icenet.WithIceNIC ++
-  new fftgenerator.WithFFTGenerator(numPoints=8) ++
   new chipyard.example.WithStreamingFIR ++
   new chipyard.example.WithStreamingPassthrough ++
 

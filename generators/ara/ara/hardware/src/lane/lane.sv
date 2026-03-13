@@ -18,8 +18,9 @@ module lane import ara_pkg::*; import rvv_pkg::*; #(
     parameter  fpext_support_e        FPExtSupport          = FPExtSupportEnable,
     // Support for fixed-point data types
     parameter  fixpt_support_e        FixPtSupport          = FixedPointEnable,
-    parameter  type                   pe_req_t              = logic,
-    parameter  type                   pe_resp_t             = logic,
+    // To please Verilator
+    parameter  int           unsigned pe_req_t_bits         = 0,
+    parameter  int           unsigned pe_resp_t_bits        = 0,
     // Dependant parameters. DO NOT CHANGE!
     // VRF Parameters
     localparam int           unsigned VLENB           = VLEN / 8,
@@ -48,11 +49,11 @@ module lane import ara_pkg::*; import rvv_pkg::*; #(
     output logic     [4:0]                                 fflags_ex_o,
     output logic                                           fflags_ex_valid_o,
     // Interface with the sequencer
-    input  `STRUCT_PORT(pe_req_t)                          pe_req_i,
+    input  `STRUCT_PORT_BITS(pe_req_t_bits)                pe_req_i,
     input  logic                                           pe_req_valid_i,
     input  logic     [NrVInsn-1:0]                         pe_vinsn_running_i,
     output logic                                           pe_req_ready_o,
-    output `STRUCT_PORT(pe_resp_t)                         pe_resp_o,
+    output `STRUCT_PORT_BITS(pe_resp_t_bits)               pe_resp_o,
     output logic                                           alu_vinsn_done_o,
     output logic                                           mfpu_vinsn_done_o,
     input  logic                [NrVInsn-1:0][NrVInsn-1:0] global_hazard_table_i,
@@ -103,6 +104,7 @@ module lane import ara_pkg::*; import rvv_pkg::*; #(
   );
 
   `include "common_cells/registers.svh"
+  `include "ara/ara_typedef.svh"
 
   ///////////////////
   //  Definitions  //
@@ -213,6 +215,12 @@ module lane import ara_pkg::*; import rvv_pkg::*; #(
   logic                                       mfpu_ready;
   logic                 [NrVInsn-1:0]         mfpu_vinsn_done;
 
+  // Additional signals to please Verilator's hierarchical verilation
+  pe_req_t  pe_req;
+  pe_resp_t pe_resp;
+  assign pe_req    = pe_req_i;
+  assign pe_resp_o = pe_resp;
+
   lane_sequencer #(
     .NrLanes              (NrLanes              ),
     .pe_req_t             (pe_req_t             ),
@@ -224,11 +232,11 @@ module lane import ara_pkg::*; import rvv_pkg::*; #(
     .rst_ni                 (rst_ni               ),
     .lane_id_i              (lane_id_i            ),
     // Interface with the main sequencer
-    .pe_req_i               (pe_req_i             ),
+    .pe_req_i               (pe_req               ),
     .pe_req_valid_i         (pe_req_valid_i       ),
     .pe_vinsn_running_i     (pe_vinsn_running_i   ),
     .pe_req_ready_o         (pe_req_ready_o       ),
-    .pe_resp_o              (pe_resp_o            ),
+    .pe_resp_o              (pe_resp              ),
     // Interface with the operand requesters
     .operand_request_o      (operand_request      ),
     .operand_request_valid_o(operand_request_valid),

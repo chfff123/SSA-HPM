@@ -25,10 +25,12 @@ case class ShuttleCoreParams(
   nL2TLBWays: Int = 1,
 
   enableMemALU: Boolean = true,
+  enableLateALU: Boolean = true,
   retireWidth: Int = 2,
   fetchWidth: Int = 4,
   debugROB: Boolean = false,
-  vector: Option[ShuttleCoreVectorParams] = None
+  vector: Option[ShuttleCoreVectorParams] = None,
+  enableTraceCoreIngress: Boolean = false
 ) extends CoreParams
 {
   require(Seq(4, 8, 16, 32).contains(fetchWidth))
