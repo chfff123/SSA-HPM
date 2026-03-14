@@ -1233,6 +1233,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   coreMonitorBundle.excpt := csr.io.trace(0).exception
   coreMonitorBundle.priv_mode := csr.io.trace(0).priv
 
+// ===================== SSA-HPM: SCStack begin =====================
   val t = csr.io.trace(0)
   val commitValid = t.valid && !t.exception
   val commitPC = t.iaddr
@@ -1268,7 +1269,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   (commitInst(11,7)  === raIdx) &&
   (commitInst(6,2) === 0.U)
 
-val isCjalr =
+  val isCjalr =
   isRVC &&
   (cQuadrant === "b10".U) &&
   (cFunct3   === "b100".U) &&
@@ -1281,7 +1282,60 @@ val isCjalr =
   //识别无压缩的call/ret 指令
   //=======================================================================
   val isCall32 = (!isRVC)&&((opcode === OpJal && rdIdx === raIdx)||(opcode === OpJalr && rdIdx === raIdx))
-  val isRet32  = (!isRVC)&&(opcode === OpJalr && rdIdx === 0.U && rs1Idx === raIdx)
+  val isRet32 =(!isRVC) &&(opcode === OpJalr) &&(funct3 === "b000".U) &&(rdIdx === 0.U) &&(rs1Idx === raIdx) &&(commitInst(31,20) === 0.U)
+
+  // ================ ============================================
+  // 取 rs1 的值（用于 JALR/C.JALR 计算 target）
+  // 注意：coreMonitorBundle.rd0src/rd0val 在 Rocket 的 commit 打印里通常对应 rs1
+  // 如果你发现不对，再改成用 trace/wb 的通路取值
+  // ============================================================
+  val rs1Val = Wire(UInt(commitPC.getWidth.W))
+  rs1Val := coreMonitorBundle.rd0val  // 通常 rd0val 就是 rs1 的值
+
+  // ============================================================
+  // 32-bit immediates
+  // ============================================================
+  def sext(x: UInt, w: Int): SInt = x.asSInt  // 让 Chisel 自己按最高位符号扩展
+
+  val immI = sext(commitInst(31,20), 12) // JALR imm[11:0]
+
+  val immJ_u = Cat(
+    commitInst(31),         // imm[20]
+    commitInst(19,12),      // imm[19:12]
+    commitInst(20),         // imm[11]
+    commitInst(30,21),      // imm[10:1]
+    0.U(1.W)                // imm[0]
+  )
+  val immJ = sext(immJ_u, 21) // JAL imm[20:0]
+
+  // ============================================================
+  // 计算 call 的 targetPC
+  // ============================================================
+
+  val clearLSB = (~1.U(commitPC.getWidth.W))
+
+  val targetPC = Wire(UInt(commitPC.getWidth.W))
+  targetPC := 0.U
+
+  when (!isRVC && opcode === OpJal) {
+    targetPC := (commitPC.asSInt + immJ).asUInt
+  } .elsewhen (!isRVC && opcode === OpJalr && funct3 === "b000".U) {
+    // RISC-V: jalr clears bit0
+    targetPC := (((rs1Val.asSInt + immI).asUInt) & clearLSB)
+  } .elsewhen (isCjalr) {
+    // c.jalr 跳到 rs1，bit0 清零
+    targetPC := (rs1Val & clearLSB)
+  } 
+
+  val shifted = (targetPC>>2).asUInt
+  
+  val CalleeAddr46 = Wire(UInt(46.W))
+
+  if(shifted.getWidth >=46){
+    CalleeAddr46:=shifted(45,0)
+  }else{
+    CalleeAddr46:=Cat(0.U((46-shifted.getWidth).W),shifted)
+  }
 
 
   //=======================================================================
@@ -1291,25 +1345,33 @@ val isCjalr =
   val isRet  = isCjr || isRet32
 
   // ======================================================================
-  // SCStack（最小改动实现）
+  // SCStack
   // ======================================================================
 
-  val FuncStackDepth = 16
-  val funcStack = Reg(Vec(FuncStackDepth, UInt(commitPC.getWidth.W)))
+  class SCStackEntry extends Bundle{
+    val CalleeAddr = UInt(46.W)
+    val parentSC = UInt(18.W)
+  }
+
+  val FuncStackDepth = 256
+  val funcStack = Reg(Vec(FuncStackDepth, new SCStackEntry))
   val sp = RegInit(0.U(log2Ceil(FuncStackDepth+1).W))
+
+  val currSC = RegInit(0.U(18.W))
 
   //初始化 SCStack
   when (reset.asBool) {
     for (i <- 0 until FuncStackDepth) {
-      funcStack(i) := 0.U
+      funcStack(i).CalleeAddr:= 0.U
+      funcStack(i).parentSC := 0.U
     }    
   }
 
-  //// <新增> 明确 current func id 的定义
-  val currFuncId =
-    Mux(sp === 0.U,
-        0.U,
-        funcStack(sp - 1.U))
+  //current func id 的定义
+  val currCalleeAddr46 = Mux(sp === 0.U,0.U(46.W),funcStack(sp-1.U).CalleeAddr)
+
+  val currParentSC = Mux( sp ===0.U, 0.U(18.W),funcStack(sp-1.U).parentSC)
+
 
   // ======================================================================
   // 原 commit-log 代码（未改动）
@@ -1358,7 +1420,7 @@ val isCjalr =
     }
   }
 
-    // ======================================================================
+  // ======================================================================
   // SCStack push/pop + 你的 commit 打印（最小修改）
   // ======================================================================
   //printf(p"[SCBaseReg] scbase = 0x${Hexadecimal(SCBaseReg)}\n")
@@ -1367,8 +1429,11 @@ val isCjalr =
 
     when(isCall) {
       when(sp =/= FuncStackDepth.U) {
-        funcStack(sp) := commitPC   //// <保持原样>
+        funcStack(sp).CalleeAddr := CalleeAddr46
+        funcStack(sp).parentSC := currSC
         sp := sp + 1.U
+
+        currSC := currSC+1.U
       }.otherwise {
         printf(p"[func-stack] overflow at PC=0x${Hexadecimal(commitPC)}\n")
       }
@@ -1376,14 +1441,17 @@ val isCjalr =
     .elsewhen(isRet) {
       when(sp =/= 0.U) {
         sp := sp - 1.U
+        currSC := funcStack(sp-1.U).parentSC
       }.otherwise {
         printf(p"[func-stack] underflow at PC=0x${Hexadecimal(commitPC)}\n")
       }
     }
 
-      printf(p"[commit] pc=0x${Hexadecimal(commitPC)} inst=0x${Hexadecimal(commitInst)} funcId=0x${Hexadecimal(currFuncId)} call=${isCall} ret=${isRet}\n")
+      printf(p"[commit] pc=0x${Hexadecimal(commitPC)} inst=0x${Hexadecimal(commitInst)} CalleeAddr=${Hexadecimal(currCalleeAddr46)} ParentSC=${Hexadecimal(currParentSC)} currSC=${Hexadecimal(currSC)} call=${isCall} ret=${isRet}\n")
     }
     
+// ===================== SSA-HPM: SCStack end =======================
+
   // CoreMonitorBundle for late latency writes
   val xrfWriteBundle = Wire(new CoreMonitorBundle(xLen, fLen))
 
