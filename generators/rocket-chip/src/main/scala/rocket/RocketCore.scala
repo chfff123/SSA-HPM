@@ -1232,16 +1232,18 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   coreMonitorBundle.inst := csr.io.trace(0).insn
   coreMonitorBundle.excpt := csr.io.trace(0).exception
   coreMonitorBundle.priv_mode := csr.io.trace(0).priv
+//
 
-// ===================== SSA-HPM: SCStack begin =====================
+
+
+
   val t = csr.io.trace(0)
   val commitValid = t.valid && !t.exception
   val commitPC = t.iaddr
   val commitInst = t.insn
 
-  // ======================================================================
+
   // 提取指令字段
-  // ======================================================================
 
   val opcode = commitInst(6,0)
   val rdIdx = commitInst(11,7)
@@ -1255,9 +1257,9 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
 
   val isRVC = commitInst(1,0) =/= "b11".U
 
-  //=======================================================================
+  
   //识别压缩的call/ret 指令
-  //=======================================================================
+  
   val cQuadrant = commitInst(1,0)
   val cFunct3   = commitInst(15,13)
 
@@ -1278,23 +1280,19 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   (commitInst(6,2) === 0.U)
 
 
-  //=======================================================================
+  
   //识别无压缩的call/ret 指令
-  //=======================================================================
+  
   val isCall32 = (!isRVC)&&((opcode === OpJal && rdIdx === raIdx)||(opcode === OpJalr && rdIdx === raIdx))
   val isRet32 =(!isRVC) &&(opcode === OpJalr) &&(funct3 === "b000".U) &&(rdIdx === 0.U) &&(rs1Idx === raIdx) &&(commitInst(31,20) === 0.U)
 
-  // ================ ============================================
   // 取 rs1 的值（用于 JALR/C.JALR 计算 target）
-  // 注意：coreMonitorBundle.rd0src/rd0val 在 Rocket 的 commit 打印里通常对应 rs1
-  // 如果你发现不对，再改成用 trace/wb 的通路取值
-  // ============================================================
+
   val rs1Val = Wire(UInt(commitPC.getWidth.W))
   rs1Val := coreMonitorBundle.rd0val  // 通常 rd0val 就是 rs1 的值
 
-  // ============================================================
   // 32-bit immediates
-  // ============================================================
+
   def sext(x: UInt, w: Int): SInt = x.asSInt  // 让 Chisel 自己按最高位符号扩展
 
   val immI = sext(commitInst(31,20), 12) // JALR imm[11:0]
@@ -1308,9 +1306,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   )
   val immJ = sext(immJ_u, 21) // JAL imm[20:0]
 
-  // ============================================================
   // 计算 call 的 targetPC
-  // ============================================================
 
   val clearLSB = (~1.U(commitPC.getWidth.W))
 
@@ -1338,45 +1334,159 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   }
 
 
-  //=======================================================================
   //最终的 call/ret 信号
-  //=======================================================================
   val isCall = isCjalr || isCall32
   val isRet  = isCjr || isRet32
 
-  // ======================================================================
-  // SCStack
-  // ======================================================================
+  val doCallLookup = commitValid && isCall
 
-  class SCStackEntry extends Bundle{
-    val CalleeAddr = UInt(46.W)
-    val parentSC = UInt(18.W)
+// ===================== SSA-HPM: shared params begin =====================
+  val FuncStackDepth    = 256
+  val FuncStackIdxWidth = log2Ceil(FuncStackDepth)   // 8
+
+  val MaxHPERecords = 100
+  val HPEArraySize  = MaxHPERecords + 1 
+  val HPEIdWidth    = log2Ceil(HPEArraySize)        // 13
+// ===================== SSA-HPM: shared params end =======================
+
+// ===================== SSA-HPM: SCStack begin=======================
+  class SCStackEntry extends Bundle {
+  val CalleeAddr = UInt(46.W)
+  val parentSC   = UInt(HPEIdWidth.W)
   }
 
-  val FuncStackDepth = 256
-  val funcStack = Reg(Vec(FuncStackDepth, new SCStackEntry))
-  val sp = RegInit(0.U(log2Ceil(FuncStackDepth+1).W))
+  val funcStack = RegInit(VecInit(Seq.fill(FuncStackDepth)(0.U.asTypeOf(new SCStackEntry))))
+  val sp        = RegInit(0.U(log2Ceil(FuncStackDepth + 1).W)) // 9-bit: 0..256
+  val currSC    = RegInit(0.U(HPEIdWidth.W))
 
-  val currSC = RegInit(0.U(18.W))
 
-  //初始化 SCStack
-  when (reset.asBool) {
-    for (i <- 0 until FuncStackDepth) {
-      funcStack(i).CalleeAddr:= 0.U
-      funcStack(i).parentSC := 0.U
-    }    
+  // 安全索引：funcStack 只有 256 项，所以索引必须是 8 bit
+  val topIdx = Wire(UInt(FuncStackIdxWidth.W))
+  topIdx := 0.U
+  when (sp =/= 0.U) {
+    topIdx := (sp - 1.U)(FuncStackIdxWidth - 1, 0)
   }
 
-  //current func id 的定义
-  val currCalleeAddr46 = Mux(sp === 0.U,0.U(46.W),funcStack(sp-1.U).CalleeAddr)
+  val pushIdx = sp(FuncStackIdxWidth - 1, 0)
 
-  val currParentSC = Mux( sp ===0.U, 0.U(18.W),funcStack(sp-1.U).parentSC)
+  val currCalleeAddr46 =
+    Mux(sp === 0.U, 0.U(46.W), funcStack(topIdx).CalleeAddr)
+
+  val currParentSC =
+    Mux(sp === 0.U, 0.U(HPEIdWidth.W), funcStack(topIdx).parentSC)
+// ===================== SSA-HPM: SCStack end =======================
 
 
+
+
+// ===================== SSA-HPM:  begin =======================
+  class HPERecordEntry extends Bundle {
+  val valid      = Bool()
+  val CalleeAddr = UInt(46.W)
+  val ParentSC   = UInt(HPEIdWidth.W)
+  val NextId     = UInt(HPEIdWidth.W)
+  val cycle      = UInt(64.W)
+  val time       = UInt(64.W)
+  val instret    = UInt(64.W)
+  }
+// ===================== SSA-HPM: HPERecord end =======================
+
+
+
+// ===================== SSA-HPM: SCDict begin =======================
+  val SCDictNumBuckets = 100
+  val BucketIdxWidth   = log2Ceil(SCDictNumBuckets) 
+
+  // 单次查找最多走多长链，原型先给小一点
+  val MaxChainWalk = 3 
+
+  // ---------------- 存储体 ----------------
+  val scDictHeads   = RegInit(VecInit(Seq.fill(SCDictNumBuckets)(0.U(HPEIdWidth.W))))
+  val hpeRecords = RegInit(VecInit(Seq.fill(HPEArraySize)(0.U.asTypeOf(new HPERecordEntry))))
+  val nextFreeHPEId = RegInit(1.U(HPEIdWidth.W))
+  val hpeZeroRecord = 0.U.asTypeOf(new HPERecordEntry)
+
+  def hpeIdInRange(id: UInt): Bool = id < HPEArraySize.U
+  def safeHPERead(id: UInt): HPERecordEntry = Mux(hpeIdInRange(id), hpeRecords(id), hpeZeroRecord)
+  
+  // ---------------- 哈希函数 ----------------
+  // 按你的文档思路，用“加法 + 位运算”的简单混合
+  def scDictHash(parentSC: UInt, calleeAddr: UInt): UInt = {
+    val mix0 = parentSC ^ calleeAddr(17, 0)
+    val mix1 = mix0 ^ calleeAddr(35, 18)
+    val mix2 = mix1 + Cat(0.U(8.W), calleeAddr(45, 36)) // 10bit扩成18bit再加
+    mix2(BucketIdxWidth - 1, 0)
+  }
+  
   // ======================================================================
+  // 对当前 call 的 <ParentSC, CalleeAddr> 做 SCDict lookup
+  // ======================================================================
+  
+  val callParentSC   = currSC
+  val callCalleeAddr = CalleeAddr46
+  val callBucket     = scDictHash(callParentSC, callCalleeAddr)
+  
+  val walkId = Wire(Vec(MaxChainWalk + 1, UInt(HPEIdWidth.W)))
+  val hitVec = Wire(Vec(MaxChainWalk, Bool()))
+
+  for (i <- 0 to MaxChainWalk) {
+    walkId(i) := 0.U
+  }
+  for (i <- 0 until MaxChainWalk) {
+    hitVec(i) := false.B
+  }
+
+  when (doCallLookup) {
+    walkId(0) := scDictHeads(callBucket)
+
+    for (i <- 0 until MaxChainWalk) {
+      val rec = safeHPERead(walkId(i))
+      val nodeValid = (walkId(i) =/= 0.U) && hpeIdInRange(walkId(i)) && rec.valid
+
+      hitVec(i) := nodeValid &&
+        (rec.ParentSC   === callParentSC) &&
+        (rec.CalleeAddr === callCalleeAddr)
+
+      walkId(i + 1) := Mux(nodeValid && hpeIdInRange(rec.NextId), rec.NextId, 0.U)
+    }
+  }
+  
+  val lookupHit = hitVec.reduce(_ || _)
+
+  val hitPairs = Seq.tabulate(MaxChainWalk) { i =>
+    hitVec(i) -> walkId(i)
+  }
+
+  val lookupId = Wire(UInt(HPEIdWidth.W))
+  lookupId := Mux(lookupHit, PriorityMux(hitPairs), 0.U)
+  
+  // bucket 是否为空
+  val bucketEmpty = (scDictHeads(callBucket) === 0.U)
+  
+  // 找链表尾巴，供 miss 时插入
+  val tailId    = Wire(UInt(HPEIdWidth.W))
+  val tailFound = Wire(Bool())
+
+  tailId    := 0.U
+  tailFound := false.B
+
+  for (i <- 0 until MaxChainWalk) {
+    when ((walkId(i) =/= 0.U) && (walkId(i + 1) === 0.U)) {
+      tailId    := walkId(i)
+      tailFound := true.B
+    }
+  }
+
+  val chainOverflow = !bucketEmpty && !lookupHit && !tailFound
+  
+  // 是否还能分配新 HPERecord
+  val canAllocHPE = nextFreeHPEId < HPEArraySize.U
+  val allocId     = nextFreeHPEId
+
+// ===================== SSA-HPM: SCDict end =======================
+  
+
   // 原 commit-log 代码（未改动）
-  // ======================================================================
-
 
   if (enableCommitLog) {
     val t = csr.io.trace(0)
@@ -1420,39 +1530,72 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     }
   }
 
-  // ======================================================================
-  // SCStack push/pop + 你的 commit 打印（最小修改）
-  // ======================================================================
-  //printf(p"[SCBaseReg] scbase = 0x${Hexadecimal(SCBaseReg)}\n")
-  
+// ===================== print =======================
+
   when (commitValid) {
 
-    when(isCall) {
-      when(sp =/= FuncStackDepth.U) {
-        funcStack(sp).CalleeAddr := CalleeAddr46
-        funcStack(sp).parentSC := currSC
-        sp := sp + 1.U
+    when (doCallLookup) {
+      when (sp =/= FuncStackDepth.U)  {
 
-        currSC := currSC+1.U
-      }.otherwise {
+        when (lookupHit) {
+          funcStack(pushIdx).CalleeAddr := callCalleeAddr
+          funcStack(pushIdx).parentSC   := currSC
+          sp := sp + 1.U
+          currSC := lookupId
+
+        } .elsewhen (chainOverflow) {
+          printf(p"[SCDict] chain overflow bucket=${callBucket} pc=0x${Hexadecimal(commitPC)}\n"  )
+
+        } .elsewhen (canAllocHPE) {
+          funcStack(pushIdx).CalleeAddr := callCalleeAddr
+          funcStack(pushIdx).parentSC   := currSC
+          sp := sp + 1.U
+
+          hpeRecords(allocId).valid      := true.B
+          hpeRecords(allocId).CalleeAddr := callCalleeAddr
+          hpeRecords(allocId).ParentSC   := callParentSC
+          hpeRecords(allocId).NextId     := 0.U
+          hpeRecords(allocId).cycle      := 0.U
+          hpeRecords(allocId).time       := 0.U
+          hpeRecords(allocId).instret    := 0.U
+
+          when (bucketEmpty) {
+            scDictHeads(callBucket) := allocId
+          } .otherwise {
+            when (tailFound && hpeIdInRange(tailId)) {
+              hpeRecords(tailId).NextId := allocId
+            } .otherwise {
+              printf(p"[SCDict] invalid tailId=${Hexadecimal(tailId)} pc=0x${Hexadecimal(commitPC)}\n")
+            }
+          }
+
+          nextFreeHPEId := nextFreeHPEId + 1.U
+          currSC := allocId
+
+        } .otherwise {
+          printf(p"[SCDict] HPERecords full at PC=0x${Hexadecimal(commitPC)}\n")
+          }
+
+      } .otherwise {
         printf(p"[func-stack] overflow at PC=0x${Hexadecimal(commitPC)}\n")
-      }
-    }
-    .elsewhen(isRet) {
-      when(sp =/= 0.U) {
+        }
+
+    } .elsewhen (isRet) {
+      when (sp =/= 0.U) {
         sp := sp - 1.U
-        currSC := funcStack(sp-1.U).parentSC
-      }.otherwise {
+        currSC := funcStack(topIdx).parentSC
+      } .otherwise {
         printf(p"[func-stack] underflow at PC=0x${Hexadecimal(commitPC)}\n")
       }
-    }
+      }
 
-      printf(p"[commit] pc=0x${Hexadecimal(commitPC)} inst=0x${Hexadecimal(commitInst)} CalleeAddr=${Hexadecimal(currCalleeAddr46)} ParentSC=${Hexadecimal(currParentSC)} currSC=${Hexadecimal(currSC)} call=${isCall} ret=${isRet}\n")
-    }
-    
-// ===================== SSA-HPM: SCStack end =======================
+    printf(p"[commit] pc=0x${Hexadecimal(commitPC)} inst=0x${Hexadecimal(commitInst)} CalleeAddr=${Hexadecimal(currCalleeAddr46)} ParentSC=${Hexadecimal(currParentSC)} currSC=${Hexadecimal(currSC)} call=${isCall} ret=${isRet}\n")
+  }
+// ===================== print end =======================
 
-  // CoreMonitorBundle for late latency writes
+
+
+// CoreMonitorBundle for late latency writes
   val xrfWriteBundle = Wire(new CoreMonitorBundle(xLen, fLen))
 
   xrfWriteBundle.clock := clock
