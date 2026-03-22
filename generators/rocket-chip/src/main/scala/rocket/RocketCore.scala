@@ -1371,15 +1371,12 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
 
   val currCalleeAddr46 =
     Mux(sp === 0.U, 0.U(46.W), funcStack(topIdx).CalleeAddr)
-
-  val currParentSC =
-    Mux(sp === 0.U, 0.U(HPEIdWidth.W), funcStack(topIdx).parentSC)
 // ===================== SSA-HPM: SCStack end =======================
 
 
 
 
-// ===================== SSA-HPM:  begin =======================
+// ===================== SSA-HPM: HPERecord begin =======================
   class HPERecordEntry extends Bundle {
   val valid      = Bool()
   val CalleeAddr = UInt(46.W)
@@ -1397,7 +1394,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   val SCDictNumBuckets = 100
   val BucketIdxWidth   = log2Ceil(SCDictNumBuckets) 
 
-  // 单次查找最多走多长链，原型先给小一点
+  // 单次查找最多走多长链,现在编译不通过所以加了这个
   val MaxChainWalk = 3 
 
   // ---------------- 存储体 ----------------
@@ -1410,17 +1407,14 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   def safeHPERead(id: UInt): HPERecordEntry = Mux(hpeIdInRange(id), hpeRecords(id), hpeZeroRecord)
   
   // ---------------- 哈希函数 ----------------
-  // 按你的文档思路，用“加法 + 位运算”的简单混合
   def scDictHash(parentSC: UInt, calleeAddr: UInt): UInt = {
     val mix0 = parentSC ^ calleeAddr(17, 0)
     val mix1 = mix0 ^ calleeAddr(35, 18)
-    val mix2 = mix1 + Cat(0.U(8.W), calleeAddr(45, 36)) // 10bit扩成18bit再加
+    val mix2 = mix1 + Cat(0.U(8.W), calleeAddr(45, 36)) 
     mix2(BucketIdxWidth - 1, 0)
   }
   
-  // ======================================================================
   // 对当前 call 的 <ParentSC, CalleeAddr> 做 SCDict lookup
-  // ======================================================================
   
   val callParentSC   = currSC
   val callCalleeAddr = CalleeAddr46
@@ -1589,7 +1583,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
       }
       }
 
-    printf(p"[commit] pc=0x${Hexadecimal(commitPC)} inst=0x${Hexadecimal(commitInst)} CalleeAddr=${Hexadecimal(currCalleeAddr46)} ParentSC=${Hexadecimal(currParentSC)} currSC=${Hexadecimal(currSC)} call=${isCall} ret=${isRet}\n")
+    printf(p"[commit] pc=0x${Hexadecimal(commitPC)} inst=0x${Hexadecimal(commitInst)} CalleeAddr=${Hexadecimal(currCalleeAddr46)} ParentSC=${Hexadecimal(safeHPERead(currSC).ParentSC)} currSC=${Hexadecimal(currSC)} call=${isCall} ret=${isRet}\n")
   }
 // ===================== print end =======================
 
