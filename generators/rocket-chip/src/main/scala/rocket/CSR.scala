@@ -212,6 +212,7 @@ object CSR
   val hpmWidth = 40
 
   val maxPMPs = 16
+  val CSR_SSC_BASE = 0x7C1
 }
 
 class PerfCounterIO(implicit p: Parameters) extends CoreBundle
@@ -507,6 +508,7 @@ class CSRFile(
   val reg_mtval = Reg(UInt(vaddrBitsExtended.W))
   val reg_mtval2 = Reg(UInt(((maxSVAddrBits + 1) min xLen).W))
   val reg_mscratch = Reg(Bits(xLen.W))
+  val reg_scbase = RegInit(0.U(xLen.W))
   val mtvecWidth = paddrBits min xLen
   val reg_mtvec = mtvecInit match {
     case Some(addr) => RegInit(addr.U(mtvecWidth.W))
@@ -661,6 +663,7 @@ class CSRFile(
     CSRs.mip -> read_mip,
     CSRs.mie -> reg_mie,
     CSRs.mscratch -> reg_mscratch,
+    CSR.CSR_SSC_BASE -> reg_scbase,
     CSRs.mepc -> readEPC(reg_mepc).sextTo(xLen),
     CSRs.mtval -> reg_mtval.sextTo(xLen),
     CSRs.mcause -> reg_mcause,
@@ -1282,6 +1285,7 @@ class CSRFile(
     when (decoded_addr(CSRs.mie))      { reg_mie := wdata & supported_interrupts }
     when (decoded_addr(CSRs.mepc))     { reg_mepc := formEPC(wdata) }
     when (decoded_addr(CSRs.mscratch)) { reg_mscratch := wdata }
+    when (decoded_addr(CSR.CSR_SSC_BASE)) { reg_scbase := wdata }
     if (mtvecWritable)
       when (decoded_addr(CSRs.mtvec))  { reg_mtvec := wdata }
     when (decoded_addr(CSRs.mcause))   { reg_mcause := wdata & ((BigInt(1) << (xLen-1)) + (BigInt(1) << whichInterrupt.getWidth) - 1).U }
