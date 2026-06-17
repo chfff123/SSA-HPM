@@ -1,0 +1,43 @@
+2026.04.12 13:46:34 INFO  Started: Metals version 1.6.7 in folders '/Users/chfff/Nutstore Files/rocket' for client Visual Studio Code 1.113.0.
+2026.04.12 13:46:34 INFO  Memory monitor started
+2026.04.12 13:46:35 WARN  Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.04.12 13:46:35 INFO  no build target found for /Users/chfff/Nutstore Files/rocket/RocketCore.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.04.12 13:46:39 INFO  no build target found for /Users/chfff/Nutstore Files/rocket/RocketCore.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.04.12 13:46:42 INFO  Running List(/opt/homebrew/bin/scala, setup-ide, /Users/chfff/Nutstore Files/rocket)
+2026.04.12 13:46:42 INFO  Scala CLI: WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+2026.04.12 13:46:42 INFO  Scala CLI: WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/opt/homebrew/Cellar/scala/3.6.3/libexec/libexec/scala-cli.jar)
+2026.04.12 13:46:42 INFO  Scala CLI: WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+2026.04.12 13:46:42 INFO  Scala CLI: WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+2026.04.12 13:46:45 INFO  Attempting to connect to the build server...
+2026.04.12 13:46:45 INFO  Running BSP server List(/opt/homebrew/Cellar/scala/3.6.3/libexec/libexec/scala-cli.jar, --cli-default-scala-version, 3.6.3, --repository, file:///opt/homebrew/Cellar/scala/3.6.3/libexec/maven2, --prog-name, scala, --skip-cli-updates, bsp, --json-options, /Users/chfff/Nutstore Files/rocket/.scala-build/ide-options-v2.json, --json-launcher-options, /Users/chfff/Nutstore Files/rocket/.scala-build/ide-launcher-options.json, --envs-file, /Users/chfff/Nutstore Files/rocket/.scala-build/ide-envs.json, /Users/chfff/Nutstore Files/rocket)
+2026.04.12 13:46:45 INFO  tracing is disabled for protocol BSP, to enable tracing of incoming and outgoing JSON messages create an empty file at /Users/chfff/Nutstore Files/rocket/.metals/bsp.trace.json or /Users/chfff/Library/Caches/org.scalameta.metals/bsp.trace.json
+2026.04.12 13:46:45 INFO  no build target found for /Users/chfff/Nutstore Files/rocket/RocketCore.scala. Using presentation compiler with project's scala-library version: 3.3.7
+2026.04.12 13:46:45 INFO  BSP server: WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+2026.04.12 13:46:45 INFO  BSP server: WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/opt/homebrew/Cellar/scala/3.6.3/libexec/libexec/scala-cli.jar)
+2026.04.12 13:46:45 INFO  BSP server: WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+2026.04.12 13:46:45 INFO  BSP server: WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+2026.04.12 13:46:49 INFO  BSP server: WARNING: A restricted method in java.lang.System has been called
+2026.04.12 13:46:49 INFO  BSP server: WARNING: java.lang.System::loadLibrary has been called by com.swoval.runtime.NativeLoader in an unnamed module (file:/opt/homebrew/Cellar/scala/3.6.3/libexec/libexec/scala-cli.jar)
+2026.04.12 13:46:49 INFO  BSP server: WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+2026.04.12 13:46:49 INFO  BSP server: WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+2026.04.12 13:46:49 INFO  BSP server: 
+2026.04.12 13:46:51 INFO  time: Connected to build server in 6.02s
+2026.04.12 13:46:51 INFO  Connected to Build server: scala v1.5.4
+2026.04.12 13:46:51 INFO  time: Imported build in 0.22s
+2026.04.12 13:46:52 INFO  compiling rocket_e1c6e95a61 (34 scala sources)
+2026.04.12 13:46:56 INFO  time: compiled rocket_e1c6e95a61 in 4.46s
+2026.04.12 13:46:56 INFO  compiling rocket_e1c6e95a61 (34 scala sources)
+2026.04.12 13:47:02 INFO  time: compiled rocket_e1c6e95a61 in 5.38s
+2026.04.12 13:47:08 WARN  Using H2 2.4.240 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.04.12 13:47:11 INFO  time: indexed workspace in 19s
+2026.04.12 13:47:11 INFO  compiling rocket_e1c6e95a61 (34 scala sources)
+2026.04.12 13:47:13 INFO  time: compiled rocket_e1c6e95a61 in 2.06s
+4月 12, 2026 3:38:24 下午 org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+警告: Unmatched cancel notification for request id 39
+4月 12, 2026 3:38:26 下午 org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+警告: Unmatched cancel notification for request id 47
+2026.04.12 15:42:44 INFO  Shutting down server
+2026.04.12 15:42:44 INFO  Memory monitor stopped
+2026.04.12 15:42:44 INFO  shutting down Metals
+2026.04.12 15:42:44 INFO  Shut down connection with build server.
+2026.04.12 15:42:44 INFO  Exiting server

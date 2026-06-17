@@ -31,7 +31,7 @@ class ChipyardSystem(implicit p: Parameters) extends ChipyardSubsystem
 
   val bootROM  = p(BootROMLocated(location)).map { BootROM.attach(_, this, CBUS) }
   val maskROMs = p(MaskROMLocated(location)).map { MaskROM.attach(_, this, CBUS) }
-
+  val scCodeTable = SCCodeTable.attach(SCCodeTableParams(), this, CBUS)
   override lazy val module = new ChipyardSystemModule(this)
 }
 

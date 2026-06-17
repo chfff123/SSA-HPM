@@ -12,6 +12,7 @@ import freechips.rocketchip.util._
 import freechips.rocketchip.util.property
 import scala.collection.mutable.ArrayBuffer
 import freechips.rocketchip.trace._
+import freechips.rocketchip.rocket.ssahpm.SSAHPMConsts
 
 case class RocketCoreParams(
   xLen: Int = 64,
@@ -308,6 +309,10 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   val wb_reg_rs2 = Reg(Bits())
   val wb_reg_br_taken = Reg(Bool())
   val take_pc_wb = Wire(Bool())
+
+  val sc_take_pc_wb = WireDefault(false.B)
+  val sc_wb_target_pc = WireInit(0.U(vaddrBitsExtended.W))
+
   val wb_reg_wphit           = Reg(Vec(nBreakpoints, Bool()))
 
   val take_pc_mem_wb = take_pc_wb || take_pc_mem
@@ -337,11 +342,34 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
 
   val id_load_use = Wire(Bool())
   val id_reg_fence = RegInit(false.B)
-  val id_ren = IndexedSeq(id_ctrl.rxs1, id_ctrl.rxs2)
-  val id_raddr = IndexedSeq(id_raddr1, id_raddr2)
-  val rf = new RegFile(regAddrMask, xLen)
-  val id_rs = id_raddr.map(rf.read _)
-  val ctrl_killd = Wire(Bool())
+val id_ren = IndexedSeq(id_ctrl.rxs1, id_ctrl.rxs2)
+val id_raddr = IndexedSeq(id_raddr1, id_raddr2)
+
+val spRegIdx = 2.U(lgNXRegs.W)
+
+// ===== SSA-HPM: session / SP-bias state =====
+val scBaseCaptured = RegInit(false.B)
+val scSessionDone  = RegInit(false.B)
+val scSpBiasActive = RegInit(false.B)
+val scTopReturnFire = WireDefault(false.B)
+// ===========================================
+
+val rf = new RegFile(regAddrMask, xLen)
+
+def decodeArchReg(addr: UInt, raw: UInt): UInt =
+  Mux(
+    scSpBiasActive && (addr === spRegIdx),
+    raw - SSAHPMConsts.SC_RESERVE_BYTES.U(xLen.W),
+    raw
+  )
+
+val id_rs_raw = id_raddr.map(rf.read _)
+val archSPRaw = rf.read(spRegIdx)
+val id_rs = (id_raddr zip id_rs_raw).map { case (addr, raw) =>
+  decodeArchReg(addr, raw)
+}
+
+val ctrl_killd = Wire(Bool())
   val id_npc = (ibuf.io.pc.asSInt + ImmGen(IMM_UJ, id_inst(0))).asUInt
 
   val csr = Module(new CSRFile(perfEvents, coreParams.customCSRs.decls, tile.roccCSRs.flatten, tile.rocketParams.beuAddr.isDefined))
@@ -767,7 +795,8 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   val replay_wb_csr: Bool = wb_reg_valid && csr.io.rw_stall
   val replay_wb_vec = wb_reg_valid && io.vector.map(_.wb.replay).getOrElse(false.B)
   val replay_wb = replay_wb_common || replay_wb_rocc || replay_wb_csr || replay_wb_vec
-  take_pc_wb := replay_wb || wb_xcpt || csr.io.eret || wb_reg_flush_pipe
+  // take_pc_wb := replay_wb || wb_xcpt || csr.io.eret || wb_reg_flush_pipe
+  take_pc_wb := replay_wb || wb_xcpt || csr.io.eret || wb_reg_flush_pipe || sc_take_pc_wb
 
   // writeback arbitration
   val dmem_resp_xpu = !io.dmem.resp.bits.tag(0).asBool
@@ -824,12 +853,20 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   val wb_wen = wb_valid && wb_ctrl.wxd
   val rf_wen = wb_wen || ll_wen
   val rf_waddr = Mux(ll_wen, ll_waddr, wb_waddr)
-  val rf_wdata = Mux(dmem_resp_valid && dmem_resp_xpu, io.dmem.resp.bits.data(xLen-1, 0),
-                 Mux(ll_wen, ll_wdata,
-                 Mux(wb_ctrl.csr =/= CSR.N, csr.io.rw.rdata,
-                 Mux(wb_ctrl.mul, mul.map(_.io.resp.bits.data).getOrElse(wb_reg_wdata),
-                 wb_reg_wdata))))
-  when (rf_wen) { rf.write(rf_waddr, rf_wdata) }
+val rf_wdata = Mux(dmem_resp_valid && dmem_resp_xpu, io.dmem.resp.bits.data(xLen-1, 0),
+               Mux(ll_wen, ll_wdata,
+               Mux(wb_ctrl.csr =/= CSR.N, csr.io.rw.rdata,
+               Mux(wb_ctrl.mul, mul.map(_.io.resp.bits.data).getOrElse(wb_reg_wdata),
+               wb_reg_wdata))))
+
+val rf_store_data =
+  Mux(
+    scSpBiasActive && (rf_waddr === spRegIdx),
+    rf_wdata + SSAHPMConsts.SC_RESERVE_BYTES.U(xLen.W),
+    rf_wdata
+  )
+
+when (rf_wen) { rf.write(rf_waddr, rf_store_data) }
 
   if (rocketParams.enableTraceCoreIngress) {
     val trace_ingress = Module(new TraceCoreIngress(traceIngressParams))
@@ -843,7 +880,7 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     trace_ingress.io.in.is_compressed := !wb_reg_raw_inst(1, 0).andR // 2'b11 is uncompressed, everything else is compressed
     trace_ingress.io.in.interrupt := csr.io.trace(0).interrupt && csr.io.trace(0).exception
     trace_ingress.io.in.exception := !csr.io.trace(0).interrupt && csr.io.trace(0).exception
-    trace_ingress.io.in.trap_return := csr.io.trap_return
+    // trace_ingress.io.in.trap_return := csr.io.trap_return
 
     io.trace_core_ingress.get.group(0) <> trace_ingress.io.out
     io.trace_core_ingress.get.priv := csr.io.trace(0).priv 
@@ -870,7 +907,15 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   io.fpu.hartid := io.hartid
   csr.io.rocc_interrupt := io.rocc.interrupt
   csr.io.pc := wb_reg_pc
+  csr.io.ssc_event_valid := false.B
+  csr.io.ssc_event_arg0  := 0.U
+  csr.io.ssc_event_arg1  := 0.U
+  csr.io.ssc_event_type  := 0.U
+  csr.io.ssc_event_arg2  := 0.U
 
+  csr.io.ssc_scbase_set_valid := false.B
+  csr.io.ssc_scbase_set_data  := 0.U
+  
   val tval_dmem_addr = !wb_reg_xcpt
   val tval_any_addr = tval_dmem_addr ||
     wb_reg_cause.isOneOf(Causes.breakpoint.U, Causes.fetch_access.U, Causes.fetch_page_fault.U, Causes.fetch_guest_page_fault.U)
@@ -1054,6 +1099,27 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
     blocked := !io.dmem.req.ready && io.dmem.clock_enabled && !io.dmem.perf.grant && (blocked || io.dmem.req.valid || io.dmem.s2_nack)
     blocked && !io.dmem.perf.grant
   }
+
+  val scDmissCounter      = RegInit(0.U(xLen.W))
+  val scDblockedCounter   = RegInit(0.U(xLen.W))
+  val scDtlbMissCounter   = RegInit(0.U(xLen.W))
+
+  when (io.dmem.perf.acquire) {
+    scDmissCounter := scDmissCounter + 1.U
+  }
+
+  when (id_ctrl.mem && dcache_blocked) {
+    scDblockedCounter := scDblockedCounter + 1.U
+  }
+
+  when (io.dmem.perf.tlbMiss) {
+    scDtlbMissCounter := scDtlbMissCounter + 1.U
+  }
+
+  csr.io.ssc_cur_dmiss_in      := scDmissCounter
+  csr.io.ssc_cur_dblocked_in   := scDblockedCounter
+  csr.io.ssc_cur_dtlb_miss_in  := scDtlbMissCounter
+
   val rocc_blocked = Reg(Bool())
   rocc_blocked := !wb_xcpt && !io.rocc.cmd.ready && (io.rocc.cmd.valid || rocc_blocked)
 
@@ -1076,10 +1142,13 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
 
   io.imem.req.valid := take_pc
   io.imem.req.bits.speculative := !take_pc_wb
+
   io.imem.req.bits.pc :=
     Mux(wb_xcpt || csr.io.eret, csr.io.evec, // exception or [m|s]ret
     Mux(replay_wb,              wb_reg_pc,   // replay
-                                mem_npc))    // flush or branch misprediction
+    Mux(sc_take_pc_wb,          sc_wb_target_pc,
+                                mem_npc)))   // flush or branch misprediction
+                                
   io.imem.flush_icache := wb_reg_valid && wb_ctrl.fence_i && !io.dmem.s2_nack
   io.imem.might_request := {
     imem_might_request_reg := ex_pc_valid || mem_pc_valid || io.ptw.customCSRs.disableICacheClockGate || io.vector.map(_.trap_check_busy).getOrElse(false.B)
@@ -1318,8 +1387,8 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   } .elsewhen (!isRVC && opcode === OpJalr && funct3 === "b000".U) {
     // RISC-V: jalr clears bit0
     targetPC := (((rs1Val.asSInt + immI).asUInt) & clearLSB)
-  } .elsewhen (isCjalr) {
-    // c.jalr 跳到 rs1，bit0 清零
+  } .elsewhen (isCjalr || isCjr) {
+    // c.jalr/c.jr 跳到 rs1，bit0 清零；c.jr ra 是压缩 ret
     targetPC := (rs1Val & clearLSB)
   } 
 
@@ -1337,171 +1406,264 @@ class Rocket(tile: RocketTile)(implicit p: Parameters) extends CoreModule()(p)
   //最终的 call/ret 信号
   val isCall = isCjalr || isCall32
   val isRet  = isCjr || isRet32
+  val sscArg0 = Wire(UInt(xLen.W))
+  val sscArg1 = Wire(UInt(xLen.W))
+  val sscArg2 = Wire(UInt(xLen.W))
+  val sscType = Wire(UInt(xLen.W))
 
-  val doCallLookup = commitValid && isCall
+  sscArg0 := 0.U
+  sscArg1 := 0.U
+  sscArg2 := 0.U
+  sscType := SSAHPMConsts.SC_TYPE_NONE.U(xLen.W)
+
+
+  val scCallEntry = SSAHPMConsts.SC_FUNC_HASH_ADDR.U(xLen.W)
+  val scRetEntry  = SSAHPMConsts.SC_FUNC_RECORD_ADDR.U(xLen.W)
+  val scEnabled = csr.io.ssc_enable_out
+  val scBaseRegVal = csr.io.ssc_base_out
+
+  val archSP = decodeArchReg(spRegIdx, archSPRaw)
+
+  val scBiasedSP = archSP - SSAHPMConsts.SC_RESERVE_BYTES.U(xLen.W)
+  // Keep the biased software-visible SP inside accessible memory.
+  val scVisibleSpFloor =
+    tileParams.dcache.get.scratch.map(_.U(xLen.W)).getOrElse("h80000000".U(xLen.W))
+  val scBiasSafe =
+    archSP >= (scVisibleSpFloor + SSAHPMConsts.SC_RESERVE_BYTES.U(xLen.W))
+
+// 第四步：透明启动
+// 软件写 CSR_SSC_ENABLE 后，在下一次安全的 CALL 上启动一个 session。
+// 顶层 RET 结束 session 后，后续 CALL 可以再次启动新的 session。
+
+val scSessionStartFire =
+  scEnabled && scBiasSafe && !scBaseCaptured &&
+  wb_valid && commitValid && isCall
+
+
+when (commitValid && isCall) {
+  printf(
+    p"[sc-gate] pc=0x${Hexadecimal(commitPC)} " +
+    p"scEnabled=${scEnabled} " +
+    p"rawEnableOut=${csr.io.ssc_enable_out} " +
+    p"scBiasSafe=${scBiasSafe} " +
+    p"scBaseCaptured=${scBaseCaptured} " +
+    p"scSessionDone=${scSessionDone} " +
+    p"wb_valid=${wb_valid} " +
+    p"commitValid=${commitValid} " +
+    p"archSP=0x${Hexadecimal(archSP)} " +
+    p"floor=0x${Hexadecimal(scVisibleSpFloor)} " +
+    p"reserve=0x${Hexadecimal(SSAHPMConsts.SC_RESERVE_BYTES.U(xLen.W))}\n"
+  )
+}
+
+val scBaseActiveVal =
+  Mux(scSessionStartFire, archSP, scBaseRegVal)
+
+val scBaseCaptureFire = scSessionStartFire
+
+val scRegionReady =
+  scEnabled &&
+  (scBaseCaptured || scSessionStartFire) &&
+  (scSpBiasActive || scSessionStartFire) &&
+  (scBaseActiveVal =/= 0.U)
+
+when (!scEnabled) {
+  scBaseCaptured := false.B
+  scSessionDone  := false.B
+  scSpBiasActive := false.B
+}.elsewhen (wb_valid && commitValid && isCall && !scBaseCaptured && !scBiasSafe) {
+  printf(
+    p"[scbase-skip] pc=0x${Hexadecimal(commitPC)} archSP=0x${Hexadecimal(archSP)} " +
+    p"candidateVisibleSP=0x${Hexadecimal(scBiasedSP)} floor=0x${Hexadecimal(scVisibleSpFloor)} " +
+    p"reserve=0x${Hexadecimal(SSAHPMConsts.SC_RESERVE_BYTES.U(xLen.W))} " +
+    p"footprint=0x${Hexadecimal(SSAHPMConsts.SC_TOTAL_BYTES.U(xLen.W))}\n"
+  )
+}.elsewhen (scBaseCaptureFire) {
+  scBaseCaptured := true.B
+  scSessionDone  := false.B
+  scSpBiasActive := true.B
+
+  csr.io.ssc_scbase_set_valid := true.B
+  csr.io.ssc_scbase_set_data  := archSP
+
+  printf(
+    p"[scbase-capture] pc=0x${Hexadecimal(commitPC)} scBase=0x${Hexadecimal(archSP)} " +
+    p"newVisibleSP=0x${Hexadecimal(scBiasedSP)} reserve=0x${Hexadecimal(SSAHPMConsts.SC_RESERVE_BYTES.U(xLen.W))} " +
+    p"regionHigh=0x${Hexadecimal(archSP)} regionLow=0x${Hexadecimal(archSP - SSAHPMConsts.SC_REGION_LOW_OFF.U(xLen.W))} " +
+    p"stackHigh=0x${Hexadecimal(archSP)} stackLow=0x${Hexadecimal(archSP - SSAHPMConsts.SC_STACK_BYTES.U(xLen.W))} " +
+    p"dictHigh=0x${Hexadecimal(archSP - SSAHPMConsts.SC_STACK_BYTES.U(xLen.W))} " +
+    p"dictLow=0x${Hexadecimal(archSP - (SSAHPMConsts.SC_STACK_BYTES + SSAHPMConsts.SC_DICT_BYTES).U(xLen.W))} " +
+    p"hpeHigh=0x${Hexadecimal(archSP - (SSAHPMConsts.SC_STACK_BYTES + SSAHPMConsts.SC_DICT_BYTES).U(xLen.W))} " +
+    p"hpeLow=0x${Hexadecimal(archSP - SSAHPMConsts.SC_TOTAL_BYTES.U(xLen.W))}\n"
+  )
+}.elsewhen (scTopReturnFire) {
+  scBaseCaptured := false.B
+  scSessionDone  := true.B
+  scSpBiasActive := false.B
+
+  printf(
+    p"[scbase-restore] pc=0x${Hexadecimal(commitPC)} restoredSP=0x${Hexadecimal(scBaseRegVal)} " +
+    p"reserve=0x${Hexadecimal(SSAHPMConsts.SC_RESERVE_BYTES.U(xLen.W))}\n"
+  )
+}
+  when (scRegionReady && wb_valid && commitValid && isCall) {
+    sc_take_pc_wb := true.B
+    sc_wb_target_pc := scCallEntry
+  }.elsewhen (scRegionReady && wb_valid && commitValid && isRet) {
+    sc_take_pc_wb := true.B
+    sc_wb_target_pc := scRetEntry
+  }
+
+  val scLookupFire =
+    scRegionReady &&
+    csr.io.ssc_ctrl_we &&
+    (csr.io.ssc_ctrl_wdata === SSAHPMConsts.SC_CTRL_LOOKUP.U(xLen.W))
+
+  val scEnterHitFire =
+    scRegionReady &&
+    csr.io.ssc_ctrl_we &&
+    (csr.io.ssc_ctrl_wdata === SSAHPMConsts.SC_CTRL_ENTER_HIT.U(xLen.W))
+
+  val scCreateFire =
+    scRegionReady &&
+    csr.io.ssc_ctrl_we &&
+    (csr.io.ssc_ctrl_wdata === SSAHPMConsts.SC_CTRL_CREATE.U(xLen.W))
 
 // ===================== SSA-HPM: shared params begin =====================
-  val FuncStackDepth    = 256 //调整成256*1024
+  val FuncStackDepth    = SSAHPMConsts.SC_STACK_DEPTH
   val FuncStackIdxWidth = log2Ceil(FuncStackDepth)
 
-  val HPEIdWidth = 18
+  val HPEIdWidth = SSAHPMConsts.HPE_ID_WIDTH
 
-  val MaxHPERecords = 256 //调整成256k
+  val MaxHPERecords = SSAHPMConsts.HPE_RECORD_NUM
   val HPEArraySize  = MaxHPERecords + 1
+  val BucketIdxWidth = log2Ceil(SSAHPMConsts.SC_DICT_NUM_BUCKETS)
 
   require(HPEArraySize <= (1 << HPEIdWidth))
 // ===================== SSA-HPM: shared params end =======================
+val scRegionHighAddr = scBaseActiveVal
+val scRegionLowAddr  = scBaseActiveVal - SSAHPMConsts.SC_REGION_LOW_OFF.U(xLen.W)
 
-// ===================== SSA-HPM: SCStack begin ===========================
-class SCStackEntry extends Bundle {
-  val CalleeAddr = UInt(46.W)
-  val parentSC   = UInt(HPEIdWidth.W)
+val scStackHighAddr = scBaseActiveVal
+val scStackLowAddr  = scBaseActiveVal - SSAHPMConsts.SC_STACK_BYTES.U(xLen.W)
+
+val scDictHighAddr = scStackLowAddr
+val scDictLowAddr  = scDictHighAddr - SSAHPMConsts.SC_DICT_BYTES.U(xLen.W)
+
+val hpeRecordsHighAddr = scDictLowAddr
+val hpeRecordsLowAddr  = hpeRecordsHighAddr - SSAHPMConsts.HPE_RECORDS_BYTES.U(xLen.W)
+// ===================== SSA-HPM: SCStack software-owned view begin ===========================
+val currSC =
+  csr.io.ssc_cursc_out(HPEIdWidth - 1, 0)
+
+val scStackSp =
+  csr.io.ssc_stack_sp_out(log2Ceil(FuncStackDepth + 1) - 1, 0)
+
+val nextFreeHPEId =
+  csr.io.ssc_nextfree_out(HPEIdWidth - 1, 0)
+
+val printCalleeAddr46 =
+  Mux(commitValid && isCall, CalleeAddr46, 0.U(46.W))
+
+val lookupId =
+  csr.io.ssc_lookup_id_out(HPEIdWidth - 1, 0)
+
+// ===================== SSA-HPM: SCStack software-owned view end =============================
+scTopReturnFire :=
+  scRegionReady &&
+  csr.io.ssc_ctrl_we &&
+  (csr.io.ssc_ctrl_wdata === SSAHPMConsts.SC_CTRL_SESSION_END.U(xLen.W))
+
+when (scRegionReady && commitValid && isCall) {
+  sscArg0 := CalleeAddr46
+  sscArg1 := currSC
+  sscArg2 := 0.U
+  sscType := SSAHPMConsts.SC_TYPE_CALL.U(xLen.W)
+}.elsewhen (scRegionReady && commitValid && isRet) {
+  sscArg0 := 0.U              // RET 侧 callee 由 SCCodeTable 用 currSC 再从 HPE 读
+  sscArg1 := currSC
+  sscArg2 := CalleeAddr46     // return target
+  sscType := Mux(
+    scStackSp === 1.U,
+    SSAHPMConsts.SC_TYPE_RET_TOP.U(xLen.W),
+    SSAHPMConsts.SC_TYPE_RET.U(xLen.W)
+  )
 }
 
-val funcStack = RegInit(VecInit(Seq.fill(FuncStackDepth)(0.U.asTypeOf(new SCStackEntry))))
-val sp        = RegInit(0.U(log2Ceil(FuncStackDepth + 1).W))
-val currSC    = RegInit(0.U(HPEIdWidth.W))
+  def scStackEntryAddr(idx: UInt): UInt =
+    scStackHighAddr - ((idx + 1.U) << log2Ceil(SSAHPMConsts.SC_STACK_ENTRY_BYTES_ACTUAL))
 
-val topIdx = Wire(UInt(FuncStackIdxWidth.W))
-topIdx := 0.U
-when (sp =/= 0.U) {
-  topIdx := (sp - 1.U)(FuncStackIdxWidth - 1, 0)
-}
+  def scDictHeadAddr(idx: UInt): UInt =
+    scDictHighAddr - ((idx + 1.U) << log2Ceil(SSAHPMConsts.SC_DICT_HEAD_BYTES_ACTUAL))
 
-val pushIdx = sp(FuncStackIdxWidth - 1, 0)
+  def hpeRecordAddr(idx: UInt): UInt =
+    Mux(idx === 0.U, 0.U(xLen.W),
+      hpeRecordsHighAddr - (idx << log2Ceil(SSAHPMConsts.HPE_RECORD_BYTES_ACTUAL))
+    )
 
-val currCalleeAddr46 =
-  Mux(sp === 0.U, 0.U(46.W), funcStack(topIdx).CalleeAddr)
-  
-// ===================== SSA-HPM: SCStack end =============================
+  def scStackPackedEntryAddr(idx: UInt): UInt =
+    scStackEntryAddr(idx) + SSAHPMConsts.SC_STACK_ENTRY_OFF.U(xLen.W)
+
+def scDictBucketHeadAddr(idx: UInt): UInt =
+  scDictHeadAddr(idx) + SSAHPMConsts.SC_DICT_HEAD_OFF.U(xLen.W)
+
+def hpeValidAddr(idx: UInt): UInt =
+  hpeRecordAddr(idx) + SSAHPMConsts.HPE_VALID_OFF.U(xLen.W)
+
+def hpeCalleeFieldAddr(idx: UInt): UInt =
+  hpeRecordAddr(idx) + SSAHPMConsts.HPE_CALLEE_OFF.U(xLen.W)
+
+def hpeParentFieldAddr(idx: UInt): UInt =
+  hpeRecordAddr(idx) + SSAHPMConsts.HPE_PARENT_OFF.U(xLen.W)
+
+def hpeNextFieldAddr(idx: UInt): UInt =
+  hpeRecordAddr(idx) + SSAHPMConsts.HPE_NEXT_OFF.U(xLen.W)
+
+def hpeCycleAddr(idx: UInt): UInt =
+  hpeRecordAddr(idx) + SSAHPMConsts.HPE_CYCLE_OFF.U(xLen.W)
+
+def hpeDmissAddr(idx: UInt): UInt =
+  hpeRecordAddr(idx) + SSAHPMConsts.HPE_DMISS_OFF.U(xLen.W)
+
+def hpeDblockedAddr(idx: UInt): UInt =
+  hpeRecordAddr(idx) + SSAHPMConsts.HPE_DBLOCKED_OFF.U(xLen.W)
+
+def hpeDtlbMissAddr(idx: UInt): UInt =
+  hpeRecordAddr(idx) + SSAHPMConsts.HPE_DTLB_MISS_OFF.U(xLen.W)
+
+def hpeTimeAddr(idx: UInt): UInt =
+  hpeRecordAddr(idx) + SSAHPMConsts.HPE_TIME_OFF.U(xLen.W)
+
+def hpeInstretAddr(idx: UInt): UInt =
+  hpeRecordAddr(idx) + SSAHPMConsts.HPE_INSTRET_OFF.U(xLen.W)  
+
+  def scAddrInRegion(addr: UInt): Bool =
+    (addr <= scRegionHighAddr) && (addr >= scRegionLowAddr)
+
+  def scStackIdxValid(idx: UInt): Bool =
+  idx < FuncStackDepth.U
 
 
-// ===================== SSA-HPM: HPERecord begin =========================
-  val HPECounterNum      = 3
-  val ReservedCounterNum = 7
+def scDictBucketValid(idx: UInt): Bool =
+  idx < SSAHPMConsts.SC_DICT_NUM_BUCKETS.U
 
-  val HPERecordBitsNoPad =
-    1 +                 // valid
-    46 +                // CalleeAddr
-    HPEIdWidth +        // ParentHPERecordId
-    HPEIdWidth +        // NextId
-    64 * HPECounterNum +
-    64 * ReservedCounterNum
+def hpeEntryIdValid(id: UInt): Bool =
+  (id =/= 0.U) && (id < HPEArraySize.U)
 
-  val HPERecordPadBits = 1024 - HPERecordBitsNoPad
-  require(HPERecordPadBits >= 0)
+val HPEArrayIdxWidth = log2Ceil(HPEArraySize)
+val currSCValid = hpeEntryIdValid(currSC)
+val lookupIdValid = hpeEntryIdValid(lookupId)
+val currSCIdx = Mux(currSCValid, currSC, 0.U)(HPEArrayIdxWidth - 1, 0)
+val lookupIdIdx = Mux(lookupIdValid, lookupId, 0.U)(HPEArrayIdxWidth - 1, 0)
 
-  class HPERecordEntry extends Bundle {
-    val valid               = Bool()
-    val CalleeAddr          = UInt(46.W)
-    val ParentHPERecordId   = UInt(HPEIdWidth.W)
-    val HPECounters         = Vec(HPECounterNum, UInt(64.W))      // 0: cycle, 1: time, 2: instret
-    val ReservedCounters    = Vec(ReservedCounterNum, UInt(64.W)) // 7 个保留计数器
-    val NextId              = UInt(HPEIdWidth.W)
-    val pad                 = UInt(HPERecordPadBits.W)
-  }
-// ===================== SSA-HPM: HPERecord end ===========================
+  def scStackAddrValid(idx: UInt): Bool =
+    scStackIdxValid(idx) && scAddrInRegion(scStackEntryAddr(idx))
 
-// ===================== SSA-HPM: SCDict begin ============================
-  val SCDictNumBuckets = 128   // 需要调整成256*1024
-  val BucketIdxWidth   = log2Ceil(SCDictNumBuckets)
-  val MaxChainWalk     = 3 //最大链长，需调整成255
+  def scDictAddrValid(idx: UInt): Bool =
+    scDictBucketValid(idx) && scAddrInRegion(scDictHeadAddr(idx))
 
-  val scDictHeads   = RegInit(VecInit(Seq.fill(SCDictNumBuckets)(0.U(HPEIdWidth.W))))
-  val hpeRecords    = RegInit(VecInit(Seq.fill(HPEArraySize)(0.U.asTypeOf(new HPERecordEntry))))
-  val nextFreeHPEId = RegInit(1.U(HPEIdWidth.W))
-  val hpeZeroRecord = 0.U.asTypeOf(new HPERecordEntry)
-
-  def hpeIdInRange(id: UInt): Bool = id < HPEArraySize.U
-  def safeHPERead(id: UInt): HPERecordEntry = Mux(hpeIdInRange(id), hpeRecords(id), hpeZeroRecord)
-
-  def scDictHash(parentSC: UInt, calleeAddr: UInt): UInt = {
-    val mix0 = parentSC ^ calleeAddr(17, 0)
-    val mix1 = mix0 ^ calleeAddr(35, 18)
-    val mix2 = mix1 + Cat(0.U(8.W), calleeAddr(45, 36))
-    mix2(BucketIdxWidth - 1, 0)
-  }
-
-  val callParentSC   = currSC
-  val callCalleeAddr = CalleeAddr46
-  val callBucket     = scDictHash(callParentSC, callCalleeAddr)
-
-  val walkId = Wire(Vec(MaxChainWalk + 1, UInt(HPEIdWidth.W)))
-  val hitVec = Wire(Vec(MaxChainWalk, Bool()))
-
-  for (i <- 0 to MaxChainWalk) {
-    walkId(i) := 0.U
-  }
-  for (i <- 0 until MaxChainWalk) {
-    hitVec(i) := false.B
-  }
-
-  when (doCallLookup) {
-    walkId(0) := scDictHeads(callBucket)
-
-    for (i <- 0 until MaxChainWalk) {
-      val rec = safeHPERead(walkId(i))
-      val nodeValid = (walkId(i) =/= 0.U) && hpeIdInRange(walkId(i)) && rec.valid
-
-      hitVec(i) := nodeValid &&
-        (rec.ParentHPERecordId === callParentSC) &&
-        (rec.CalleeAddr         === callCalleeAddr)
-
-      walkId(i + 1) := Mux(nodeValid && hpeIdInRange(rec.NextId), rec.NextId, 0.U)
-    }
-  }
-
-  val lookupHit = hitVec.reduce(_ || _)
-
-  val hitPairs = Seq.tabulate(MaxChainWalk) { i =>
-    hitVec(i) -> walkId(i)
-  }
-
-  val lookupId = Wire(UInt(HPEIdWidth.W))
-  lookupId := Mux(lookupHit, PriorityMux(hitPairs), 0.U)
-
-  val bucketEmpty = (scDictHeads(callBucket) === 0.U)
-
-  val tailId    = Wire(UInt(HPEIdWidth.W))
-  val tailFound = Wire(Bool())
-
-  tailId    := 0.U
-  tailFound := false.B
-
-  for (i <- 0 until MaxChainWalk) {
-    when ((walkId(i) =/= 0.U) && (walkId(i + 1) === 0.U)) {
-      tailId    := walkId(i)
-      tailFound := true.B
-    }
-  }
-
-  val chainOverflow = !bucketEmpty && !lookupHit && !tailFound
-  val canAllocHPE   = nextFreeHPEId < HPEArraySize.U
-  val allocId       = nextFreeHPEId
-// ===================== SSA-HPM: SCDict end ==============================
-
-// ===================== HPE counter accumulation begin ====================
-  val cycleNow64 = csr.io.time.pad(64)
-  val cyclePrev64 = RegInit(0.U(64.W))
-  val cycleDelta64 = cycleNow64 - cyclePrev64
-  cyclePrev64 := cycleNow64
-
-  // Rocket 当前实现里 time 与 cycle 对齐，保留独立变量便于后续切分真实 time 源。
-  val timeNow64 = csr.io.time.pad(64)
-  val timePrev64 = RegInit(0.U(64.W))
-  val timeDelta64 = timeNow64 - timePrev64
-  timePrev64 := timeNow64
-
-  val instretDelta64 = commitValid.asUInt
-  val currSCValid = (currSC =/= 0.U) && hpeIdInRange(currSC) && hpeRecords(currSC).valid
-
-  when (currSCValid) {
-    val currRec = hpeRecords(currSC)
-    currRec.HPECounters(0) := currRec.HPECounters(0) + cycleDelta64   // cycle
-    currRec.HPECounters(1) := currRec.HPECounters(1) + timeDelta64    // time
-    currRec.HPECounters(2) := currRec.HPECounters(2) + instretDelta64 // instret
-  }
-// ===================== HPE counter accumulation end ======================
+  def hpeAddrValid(id: UInt): Bool =
+    hpeEntryIdValid(id) && scAddrInRegion(hpeRecordAddr(id))
   
 
   // 原 commit-log 代码（未改动）
@@ -1549,109 +1711,165 @@ val currCalleeAddr46 =
   }
 
 // ===================== print =======================
-  when (commitValid) {
-    when (doCallLookup) {
-      when (sp =/= FuncStackDepth.U)  {
-        when (lookupHit) {
-          funcStack(pushIdx).CalleeAddr := callCalleeAddr
-          funcStack(pushIdx).parentSC   := currSC
-          sp := sp + 1.U
-          currSC := lookupId
 
-        } .elsewhen (chainOverflow) {
-          printf(p"[SCDict] chain overflow bucket=${callBucket} pc=0x${Hexadecimal(commitPC)}\n")
+when (commitValid) {
+  csr.io.ssc_event_valid := scRegionReady && commitValid && (isCall || isRet)
+  csr.io.ssc_event_arg0  := sscArg0
+  csr.io.ssc_event_arg1  := sscArg1
+  csr.io.ssc_event_arg2  := sscArg2
+  csr.io.ssc_event_type  := sscType
 
-        } .elsewhen (canAllocHPE) {
-          funcStack(pushIdx).CalleeAddr := callCalleeAddr
-          funcStack(pushIdx).parentSC   := currSC
-          sp := sp + 1.U
-
-          hpeRecords(allocId).valid             := true.B
-          hpeRecords(allocId).CalleeAddr        := callCalleeAddr
-          hpeRecords(allocId).ParentHPERecordId := callParentSC
-          hpeRecords(allocId).NextId            := 0.U
-
-          hpeRecords(allocId).HPECounters(0) := 0.U
-          hpeRecords(allocId).HPECounters(1) := 0.U
-          hpeRecords(allocId).HPECounters(2) := 0.U
-
-          for (i <- 0 until ReservedCounterNum) {
-            hpeRecords(allocId).ReservedCounters(i) := 0.U
-          }
-
-          hpeRecords(allocId).pad := 0.U
-
-          when (bucketEmpty) {
-            scDictHeads(callBucket) := allocId
-          } .otherwise {
-            when (tailFound && hpeIdInRange(tailId)) {
-              hpeRecords(tailId).NextId := allocId
-            } .otherwise {
-              printf(p"[SCDict] invalid tailId=${Hexadecimal(tailId)} pc=0x${Hexadecimal(commitPC)}\n")
-            }
-          }
-
-          nextFreeHPEId := nextFreeHPEId + 1.U
-          currSC := allocId
-
-        } .otherwise {
-          printf(p"[SCDict] HPERecords full at PC=0x${Hexadecimal(commitPC)}\n")
-        }
-
-      } .otherwise {
-        printf(p"[func-stack] overflow at PC=0x${Hexadecimal(commitPC)}\n")
-      }
-
-    } .elsewhen (isRet) {
-      when (sp =/= 0.U) {
-        sp := sp - 1.U
-        currSC := funcStack(topIdx).parentSC
-      } .otherwise {
-        printf(p"[func-stack] underflow at PC=0x${Hexadecimal(commitPC)}\n")
-      }
-    }
-
-    printf(p"[commit] pc=0x${Hexadecimal(commitPC)} inst=0x${Hexadecimal(commitInst)} " +
-      p"CalleeAddr=${Hexadecimal(currCalleeAddr46)} " +
-      p"recordParentHPEId=${Hexadecimal(safeHPERead(currSC).ParentHPERecordId)} " +
-      p"currSC=${Hexadecimal(currSC)} " +
-      p"call=${isCall} ret=${isRet}\n")
-  }
+  printf(
+    p"[commit] pc=0x${Hexadecimal(commitPC)} inst=0x${Hexadecimal(commitInst)} " +
+    p"CalleeAddr=${Hexadecimal(printCalleeAddr46)} " +
+    p"currSC=${Hexadecimal(currSC)} " +
+    p"stackSp=${Hexadecimal(scStackSp)} " +
+    p"nextFree=${Hexadecimal(nextFreeHPEId)} " +
+    p"sscType=${Hexadecimal(sscType)} " +
+    p"sscArg0=${Hexadecimal(sscArg0)} " +
+    p"sscArg1=${Hexadecimal(sscArg1)} " +
+    p"call=${isCall} ret=${isRet}\n"
+  )
+}
 // ===================== print end =======================
 
 
+if (SSAHPMConsts.ENABLE_FINAL_HPE_DUMP) {
+  // ===================== Lightweight HPE dump trace =====================
+  val dumpBucketReg  = RegInit(0.U(BucketIdxWidth.W))
+  val dumpTypeReg    = RegInit(0.U(xLen.W))
+  val dumpArg0Reg    = RegInit(0.U(xLen.W))
+  val dumpArg1Reg    = RegInit(0.U(xLen.W))
+  val dumpArg2Reg    = RegInit(0.U(xLen.W))
+  val dumpSessionReg = RegInit(0.U(32.W))
+  val dumpSessionNext = dumpSessionReg + 1.U
+  val dumpDeltaCycleReg    = RegInit(0.U(xLen.W))
+  val dumpDeltaTimeReg     = RegInit(0.U(xLen.W))
+  val dumpDeltaInstretReg  = RegInit(0.U(xLen.W))
+  val dumpDeltaDmissReg    = RegInit(0.U(xLen.W))
+  val dumpDeltaDblockedReg = RegInit(0.U(xLen.W))
+  val dumpDeltaDtlbMissReg = RegInit(0.U(xLen.W))
+  val dumpDeltaSCReg       = RegInit(0.U(HPEIdWidth.W))
 
-// ===================== HPE dump at finish =======================
-  val dumpedHPE = RegInit(false.B)
-
-  // 这里用“最后一次 return”作为结束触发条件：
-  // 当前拍是 ret，且 ret 之前栈里只剩 1 层，说明这次 ret 之后会回到根上下文
-  val dumpHPEAtFinish = commitValid && isRet && (sp === 1.U) && !dumpedHPE
-
-  when (dumpHPEAtFinish) {
-    dumpedHPE := true.B
-
-    printf(p"\n========== HPERecords dump begin ==========\n")
-    printf(p"nextFreeHPEId=${nextFreeHPEId} currSC=${currSC} sp=${sp}\n")
-
-    for (i <- 1 until HPEArraySize) {
-      when (hpeRecords(i).valid) {
-        printf(
-          p"[HPE id=${i.U}] " +
-          p"CalleeAddr=0x${Hexadecimal(hpeRecords(i).CalleeAddr)} " +
-          p"ParentHPERecordId=${hpeRecords(i).ParentHPERecordId} " +
-          p"NextId=${hpeRecords(i).NextId} " +
-          p"cycle=${hpeRecords(i).HPECounters(0)} " +
-          p"time=${hpeRecords(i).HPECounters(1)} " +
-          p"instret=${hpeRecords(i).HPECounters(2)}\n"
-        )
-      }
-    }
-
-    printf(p"=========== HPERecords dump end ===========\n")
+  when (csr.io.ssc_ctrl_we &&
+        (csr.io.ssc_ctrl_wdata === SSAHPMConsts.SC_CTRL_LOOKUP.U(xLen.W))) {
+    dumpBucketReg := csr.io.ssc_bucket_out(BucketIdxWidth - 1, 0)
   }
 
-// ===================== HPE dump end =======================
+  when (commitValid && scRegionReady && (isCall || isRet)) {
+    dumpTypeReg := sscType
+    dumpArg0Reg := sscArg0
+    dumpArg1Reg := sscArg1
+    dumpArg2Reg := sscArg2
+  }
+
+  when (csr.io.ssc_delta_cycle_we && currSCValid) {
+    dumpDeltaCycleReg := csr.io.ssc_delta_cycle_wdata
+    dumpDeltaSCReg := currSC
+  }
+
+  when (csr.io.ssc_delta_time_we && currSCValid) {
+    dumpDeltaTimeReg := csr.io.ssc_delta_time_wdata
+  }
+
+  when (csr.io.ssc_delta_instret_we && currSCValid) {
+    dumpDeltaInstretReg := csr.io.ssc_delta_instret_wdata
+  }
+
+  when (csr.io.ssc_delta_dmiss_we && currSCValid) {
+    dumpDeltaDmissReg := csr.io.ssc_delta_dmiss_wdata
+  }
+
+  when (csr.io.ssc_delta_dblocked_we && currSCValid) {
+    dumpDeltaDblockedReg := csr.io.ssc_delta_dblocked_wdata
+  }
+
+  when (csr.io.ssc_delta_dtlb_miss_we && currSCValid) {
+    dumpDeltaDtlbMissReg := csr.io.ssc_delta_dtlb_miss_wdata
+  }
+
+  val hpeDumpContextFire = scCreateFire || scEnterHitFire
+  val hpeDumpReturnFire =
+    csr.io.ssc_ctrl_we &&
+    ((csr.io.ssc_ctrl_wdata === SSAHPMConsts.SC_CTRL_RECORD_COMMIT.U(xLen.W)) ||
+     (csr.io.ssc_ctrl_wdata === SSAHPMConsts.SC_CTRL_SESSION_END.U(xLen.W)))
+
+  when (hpeDumpContextFire) {
+    printf(
+      p"[hpe-dump-context] " +
+      p"session=${Decimal(dumpSessionReg + 1.U)} " +
+      p"ctrl=0x${Hexadecimal(csr.io.ssc_ctrl_wdata)} " +
+      p"selfSC=${Decimal(lookupId)} " +
+      p"valid=${lookupIdValid} " +
+      p"parentSC=${Decimal(dumpArg1Reg(HPEIdWidth - 1, 0))} " +
+      p"callee46=0x${Hexadecimal(dumpArg0Reg(45, 0))} " +
+      p"bucket=${Decimal(dumpBucketReg)} " +
+      p"base=0x${Hexadecimal(hpeRecordAddr(lookupIdIdx))} " +
+      p"validAddr=0x${Hexadecimal(hpeValidAddr(lookupIdIdx))} " +
+      p"calleeAddr=0x${Hexadecimal(hpeCalleeFieldAddr(lookupIdIdx))} " +
+      p"parentAddr=0x${Hexadecimal(hpeParentFieldAddr(lookupIdIdx))} " +
+      p"nextAddr=0x${Hexadecimal(hpeNextFieldAddr(lookupIdIdx))} " +
+      p"cycleAddr=0x${Hexadecimal(hpeCycleAddr(lookupIdIdx))} " +
+      p"timeAddr=0x${Hexadecimal(hpeTimeAddr(lookupIdIdx))} " +
+      p"instretAddr=0x${Hexadecimal(hpeInstretAddr(lookupIdIdx))} " +
+      p"dmissAddr=0x${Hexadecimal(hpeDmissAddr(lookupIdIdx))} " +
+      p"dblockedAddr=0x${Hexadecimal(hpeDblockedAddr(lookupIdIdx))} " +
+      p"dtlbMissAddr=0x${Hexadecimal(hpeDtlbMissAddr(lookupIdIdx))}\n"
+    )
+  }
+
+  when (hpeDumpContextFire && !lookupIdValid) {
+    printf(
+      p"[hpe-dump-context-skip] invalid selfSC=${Decimal(lookupId)} " +
+      p"max=${Decimal((HPEArraySize - 1).U)}\n"
+    )
+  }
+
+  when ((csr.io.ssc_delta_cycle_we || csr.io.ssc_delta_time_we || csr.io.ssc_delta_instret_we ||
+         csr.io.ssc_delta_dmiss_we || csr.io.ssc_delta_dblocked_we || csr.io.ssc_delta_dtlb_miss_we) &&
+        (currSC =/= 0.U) && !currSCValid) {
+    printf(
+      p"[ctr-bind-skip] invalid currSC=${Decimal(currSC)} " +
+      p"max=${Decimal((HPEArraySize - 1).U)}\n"
+    )
+  }
+
+  when (hpeDumpReturnFire && hpeEntryIdValid(dumpDeltaSCReg)) {
+    printf(
+      p"[hpe-dump-delta] " +
+      p"session=${Decimal(dumpSessionReg + 1.U)} " +
+      p"ctrl=0x${Hexadecimal(csr.io.ssc_ctrl_wdata)} " +
+      p"selfSC=${Decimal(dumpDeltaSCReg)} " +
+      p"currSC=${Decimal(currSC)} " +
+      p"cycle=${Decimal(dumpDeltaCycleReg)} " +
+      p"time=${Decimal(dumpDeltaTimeReg)} " +
+      p"instret=${Decimal(dumpDeltaInstretReg)} " +
+      p"dmiss=${Decimal(dumpDeltaDmissReg)} " +
+      p"dblocked=${Decimal(dumpDeltaDblockedReg)} " +
+      p"dtlb_miss=${Decimal(dumpDeltaDtlbMissReg)} " +
+      p"retTarget=0x${Hexadecimal(dumpArg2Reg)}\n"
+    )
+  }
+
+  when (scTopReturnFire) {
+    dumpSessionReg := dumpSessionNext
+    printf(
+      p"[hpe-dump-session-end] " +
+      p"session=${Decimal(dumpSessionNext)} " +
+      p"nextFree=${Decimal(nextFreeHPEId)} " +
+      p"records=${Decimal(nextFreeHPEId - 1.U)} " +
+      p"currSC=${Decimal(currSC)} " +
+      p"stackSp=${Decimal(scStackSp)} " +
+      p"lastType=0x${Hexadecimal(dumpTypeReg)} " +
+      p"lastArg0=0x${Hexadecimal(dumpArg0Reg)} " +
+      p"lastArg1=0x${Hexadecimal(dumpArg1Reg)} " +
+      p"lastArg2=0x${Hexadecimal(dumpArg2Reg)}\n"
+    )
+  }
+  // ===================== Lightweight HPE dump trace end =================
+}
+
+
 
 
 // CoreMonitorBundle for late latency writes
@@ -1735,6 +1953,7 @@ class RegFile(n: Int, w: Int, zero: Boolean = false) {
     reads.last._2 := Mux(zero.B && addr === 0.U, 0.U, access(addr))
     reads.last._2
   }
+
   def write(addr: UInt, data: UInt) = {
     canRead = false
     when (addr =/= 0.U) {
