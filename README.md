@@ -1,8 +1,30 @@
 # SSA-HPM Reproduction Guide
 
-## 1. Chipyard version
+## 1. Overview
 
-This repository is tested on the following Chipyard version:
+This repository provides the modified Chipyard folders and a minimal SSA-HPM test case for reproducing the SSA-HPM context dump and offline parsing workflow.
+
+The reproduction uses the following test binary:
+
+```text
+counter_min_test.riscv
+```
+
+The corresponding source file is:
+
+```text
+counter_min_test.c
+```
+
+The generated SSA-HPM dump file is:
+
+```text
+counter_min_context.bin
+```
+
+## 2. Chipyard version
+
+This reproduction was tested with the following Chipyard version:
 
 ```bash
 cd ~/chipyard
@@ -22,21 +44,57 @@ Describe: 1.13.0-634-gee46501f
 ee46501f Merge pull request #2303 from ucb-bar/sc-config
 ```
 
-## 2. Replace modified folders
+## 3. Repository structure
+
+The reproduction repository should contain the following folders:
+
+```text
+SSAHPM-repro/
+├── generators/
+├── libgloss/
+└── tests/
+    ├── counter_min_test.c
+    ├── counter_min_test.riscv
+    ├── parse_ssa_hpm_dump.py
+    ├── ssa_hpm_dump.h
+    └── other test/support files
+```
+
+The three main folders should be copied into Chipyard:
+
+```text
+generators/  ->  ~/chipyard/generators/
+libgloss/    ->  ~/chipyard/toolchains/libgloss/
+tests/       ->  ~/chipyard/tests/
+```
+
+Important: `libgloss` should be placed under:
+
+```text
+~/chipyard/toolchains/libgloss/
+```
+
+not directly under:
+
+```text
+~/chipyard/libgloss/
+```
+
+## 4. Replace modified folders
 
 Assume the SSA-HPM reproduction repository is located at:
 
-```bash
+```text
 ~/SSAHPM-repro
 ```
 
 and Chipyard is located at:
 
-```bash
+```text
 ~/chipyard
 ```
 
-Set paths:
+Set the paths:
 
 ```bash
 export SSAHPM_REPO=~/SSAHPM-repro
@@ -51,33 +109,49 @@ rsync -a "$SSAHPM_REPO/libgloss/" "$CHIPYARD_ROOT/toolchains/libgloss/"
 rsync -a "$SSAHPM_REPO/tests/" "$CHIPYARD_ROOT/tests/"
 ```
 
-Note: in Chipyard, the `libgloss` folder should be placed under:
+## 5. Environment setup
 
-```text
-~/chipyard/toolchains/libgloss
+Enter the Chipyard root directory:
+
+```bash
+cd "$CHIPYARD_ROOT"
 ```
 
-not directly under:
+Load the Chipyard environment if needed:
 
-```text
-~/chipyard/libgloss
+```bash
+source env.sh
 ```
 
-## 3. Compile the RISC-V test binary
+Check whether the RISC-V compiler is available:
 
-Enter the Chipyard test directory:
+```bash
+which riscv64-unknown-elf-gcc
+```
+
+If this command returns nothing, the RISC-V toolchain is not correctly loaded.
+
+## 6. Use the provided RISC-V binary
+
+If `counter_min_test.riscv` is already included in the `tests` folder, you can directly run the simulation.
+
+Check that the binary exists:
+
+```bash
+ls "$CHIPYARD_ROOT/tests/counter_min_test.riscv"
+```
+
+Then go directly to the simulation step.
+
+## 7. Optional: rebuild the RISC-V binary from source
+
+If you want to rebuild `counter_min_test.riscv` from `counter_min_test.c`, enter the test directory:
 
 ```bash
 cd "$CHIPYARD_ROOT/tests"
 ```
 
-Set the test name:
-
-```bash
-export TEST_NAME=counter_min_test
-```
-
-Compile the C file into an object file:
+Compile the C source file:
 
 ```bash
 riscv64-unknown-elf-gcc \
@@ -92,31 +166,14 @@ riscv64-unknown-elf-gcc \
   -mabi=lp64 \
   -mcmodel=medany \
   -I. \
-  -c ${TEST_NAME}.c \
-  -o ${TEST_NAME}.o
+  -c counter_min_test.c \
+  -o counter_min_test.o
 ```
 
-Link the final RISC-V binary:
+Set the libgloss build path:
 
 ```bash
 export LIBGLOSS_BUILD="$CHIPYARD_ROOT/toolchains/libgloss/build-rv64ima-zicsr/rv64ima_zaamo_zalrsc_zicsr/lp64"
-
-riscv64-unknown-elf-gcc \
-  -g3 -gdwarf-4 \
-  -march=rv64ima_zicsr_zaamo_zalrsc \
-  -mabi=lp64 \
-  -mcmodel=medany \
-  -nostartfiles \
-  -static \
-  -T htif.ld \
-  "$LIBGLOSS_BUILD/misc/crt0.o" \
-  ${TEST_NAME}.o \
-  -Wl,--start-group \
-  -lc_nano \
-  "$LIBGLOSS_BUILD/libgloss_htif.a" \
-  -lgcc \
-  -Wl,--end-group \
-  -o ${TEST_NAME}.riscv
 ```
 
 Check whether the required libgloss files exist:
@@ -126,9 +183,34 @@ ls "$LIBGLOSS_BUILD/misc/crt0.o"
 ls "$LIBGLOSS_BUILD/libgloss_htif.a"
 ```
 
-If the above files do not exist, the `libgloss` build output is missing, and Chipyard/libgloss needs to be built first.
+Link the final RISC-V binary:
 
-## 4. Run Verilator simulation
+```bash
+riscv64-unknown-elf-gcc \
+  -g3 -gdwarf-4 \
+  -march=rv64ima_zicsr_zaamo_zalrsc \
+  -mabi=lp64 \
+  -mcmodel=medany \
+  -nostartfiles \
+  -static \
+  -T htif.ld \
+  "$LIBGLOSS_BUILD/misc/crt0.o" \
+  counter_min_test.o \
+  -Wl,--start-group \
+  -lc_nano \
+  "$LIBGLOSS_BUILD/libgloss_htif.a" \
+  -lgcc \
+  -Wl,--end-group \
+  -o counter_min_test.riscv
+```
+
+Check the generated binary:
+
+```bash
+ls "$CHIPYARD_ROOT/tests/counter_min_test.riscv"
+```
+
+## 8. Run Verilator simulation
 
 Enter the Verilator simulation directory:
 
@@ -136,116 +218,208 @@ Enter the Verilator simulation directory:
 cd "$CHIPYARD_ROOT/sims/verilator"
 ```
 
-Run the compiled binary:
-
-```bash
-make CONFIG=RocketConfig run-binary BINARY=../../tests/${TEST_NAME}.riscv
-```
-
-For example, if `TEST_NAME=counter_min_test`, the actual command is:
+Run the test binary:
 
 ```bash
 make CONFIG=RocketConfig run-binary BINARY=../../tests/counter_min_test.riscv
 ```
 
-If you want to run `finaltest.riscv` instead, then the previous compilation step should also use:
-
-```bash
-export TEST_NAME=finaltest
-```
-
-Do not compile `counter_min_test.riscv` but run `finaltest.riscv`; the names must match.
-
-## 5. Locate the dumped SSA-HPM binary file
-
-After simulation, the SSA-HPM context dump file should be generated as:
-
-```text
-ssa_hpm_context.bin
-```
-
-The exact output directory depends on the dump path used in the modified simulator code. To locate it:
-
-```bash
-find "$CHIPYARD_ROOT/sims/verilator" -name "ssa_hpm_context.bin"
-```
-
-For example, if the file is found at:
-
-```text
-~/chipyard/sims/verilator/out/ssa_hpm_context.bin
-```
-
-then parse it using the offline parser.
-
-## 6. Offline parsing
-
-Use the parser in the `tests` folder:
-
-```bash
-export BIN_PATH=$(find "$CHIPYARD_ROOT/sims/verilator" -name "ssa_hpm_context.bin" | tail -n 1)
-
-python3 "$CHIPYARD_ROOT/tests/parse_ssa_hpm_dump.py" \
-  "$BIN_PATH" \
-  --csv "$CHIPYARD_ROOT/sims/verilator/${TEST_NAME}.csv" \
-  --json "$CHIPYARD_ROOT/sims/verilator/${TEST_NAME}.json"
-```
-
-For example:
-
-```bash
-python3 "$CHIPYARD_ROOT/tests/parse_ssa_hpm_dump.py" \
-  "$CHIPYARD_ROOT/sims/verilator/out/ssa_hpm_context.bin" \
-  --csv "$CHIPYARD_ROOT/sims/verilator/counter_min_test.csv" \
-  --json "$CHIPYARD_ROOT/sims/verilator/counter_min_test.json"
-```
-
-The generated files are:
-
-```text
-counter_min_test.csv
-counter_min_test.json
-```
-
-## Notes
-
-The test name must be consistent across compilation, simulation, and offline parsing.
-
-For example, if the source file is:
-
-```text
-counter_min_test.c
-```
-
-then the compiled binary should be:
+The binary name must be:
 
 ```text
 counter_min_test.riscv
 ```
 
-the simulation command should be:
+Do not use `finaltest.riscv` unless you have separately built a binary with that name.
 
-```bash
-make CONFIG=RocketConfig run-binary BINARY=../../tests/counter_min_test.riscv
+## 9. Locate the SSA-HPM dump file
+
+After simulation, the test program should generate the following dump file:
+
+```text
+counter_min_context.bin
 ```
 
-and the parsed output files should be:
+To locate it:
+
+```bash
+find "$CHIPYARD_ROOT/sims/verilator" -name "counter_min_context.bin"
+```
+
+A typical path may look like:
+
+```text
+~/chipyard/sims/verilator/out/counter_min_context.bin
+```
+
+or:
+
+```text
+~/chipyard/sims/verilator/counter_min_context.bin
+```
+
+The exact path depends on the simulator working directory and dump implementation.
+
+## 10. Offline parsing
+
+Use the offline parser in the `tests` folder.
+
+A path-safe command is:
+
+```bash
+export BIN_PATH=$(find "$CHIPYARD_ROOT/sims/verilator" -name "counter_min_context.bin" | tail -n 1)
+
+python3 "$CHIPYARD_ROOT/tests/parse_ssa_hpm_dump.py" \
+  "$BIN_PATH" \
+  --csv "$CHIPYARD_ROOT/sims/verilator/counter_min_test.csv" \
+  --json "$CHIPYARD_ROOT/sims/verilator/counter_min_test.json"
+```
+
+If the dump file is inside:
+
+```text
+~/chipyard/sims/verilator/out/counter_min_context.bin
+```
+
+you can also run:
+
+```bash
+python3 "$CHIPYARD_ROOT/tests/parse_ssa_hpm_dump.py" \
+  "$CHIPYARD_ROOT/sims/verilator/out/counter_min_context.bin" \
+  --csv "$CHIPYARD_ROOT/sims/verilator/counter_min_test.csv" \
+  --json "$CHIPYARD_ROOT/sims/verilator/counter_min_test.json"
+```
+
+The expected parsed output files are:
 
 ```text
 counter_min_test.csv
 counter_min_test.json
 ```
 
-If the source file is:
+## 11. Expected outputs
+
+After a successful run, the following files should be generated:
 
 ```text
-finaltest.c
+counter_min_context.bin
+counter_min_test.csv
+counter_min_test.json
 ```
 
-then use:
+The binary dump file contains the raw SSA-HPM context records.
+
+The CSV file is intended for quick inspection.
+
+The JSON file is intended for structured offline analysis.
+
+## 12. Troubleshooting
+
+### Binary not found
+
+If you see:
+
+```text
+Binary ../../tests/counter_min_test.riscv not found
+```
+
+check:
 
 ```bash
-export TEST_NAME=finaltest
+ls "$CHIPYARD_ROOT/tests/counter_min_test.riscv"
 ```
 
-and keep the same name throughout the whole workflow.
+If the file does not exist, rebuild it using the commands in Section 7.
+
+### libgloss files not found
+
+If the following files are missing:
+
+```text
+misc/crt0.o
+libgloss_htif.a
+```
+
+then the libgloss build output is missing:
+
+```bash
+ls "$LIBGLOSS_BUILD/misc/crt0.o"
+ls "$LIBGLOSS_BUILD/libgloss_htif.a"
+```
+
+You need to make sure the modified `libgloss` folder has been copied to:
+
+```text
+~/chipyard/toolchains/libgloss/
+```
+
+### Dump file not found
+
+If this command returns nothing:
+
+```bash
+find "$CHIPYARD_ROOT/sims/verilator" -name "counter_min_context.bin"
+```
+
+then check whether the simulation completed successfully.
+
+Also make sure the test program uses the expected dump file name:
+
+```text
+counter_min_context.bin
+```
+
+Do not search for:
+
+```text
+ssa_hpm_context.bin
+```
+
+for this test case.
+
+### Wrong relative path for parser
+
+If you run the parser from:
+
+```text
+~/chipyard/sims/verilator/
+```
+
+then this relative path is valid:
+
+```bash
+python3 ../../tests/parse_ssa_hpm_dump.py
+```
+
+If you run the parser from:
+
+```text
+~/chipyard/sims/verilator/out/
+```
+
+then the correct relative path is:
+
+```bash
+python3 ../../../tests/parse_ssa_hpm_dump.py
+```
+
+Using the absolute path is safer:
+
+```bash
+python3 "$CHIPYARD_ROOT/tests/parse_ssa_hpm_dump.py"
+```
+
+## 13. Notes
+
+The file names are fixed in this reproduction guide:
+
+```text
+Source file:      counter_min_test.c
+Object file:      counter_min_test.o
+RISC-V binary:    counter_min_test.riscv
+Dump file:        counter_min_context.bin
+CSV output:       counter_min_test.csv
+JSON output:      counter_min_test.json
+```
+
+Do not mix this test with `finaltest.riscv` unless you intentionally build and run a separate test case.
