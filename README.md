@@ -4,7 +4,7 @@
 
 This repository provides the modified Chipyard folders and a minimal SSA-HPM test case for reproducing the SSA-HPM context dump and offline parsing workflow.
 
-The reproduction uses the following test binary:
+The reproduction uses the following RISC-V binary:
 
 ```text
 counter_min_test.riscv
@@ -141,7 +141,7 @@ Check that the binary exists:
 ls "$CHIPYARD_ROOT/tests/counter_min_test.riscv"
 ```
 
-Then go directly to the simulation step.
+Then go directly to Section 8.
 
 ## 7. Optional: rebuild the RISC-V binary from source
 
@@ -223,14 +223,6 @@ Run the test binary:
 ```bash
 make CONFIG=RocketConfig run-binary BINARY=../../tests/counter_min_test.riscv
 ```
-
-The binary name must be:
-
-```text
-counter_min_test.riscv
-```
-
-Do not use `finaltest.riscv` unless you have separately built a binary with that name.
 
 ## 9. Locate the SSA-HPM dump file
 
@@ -347,7 +339,7 @@ ls "$LIBGLOSS_BUILD/misc/crt0.o"
 ls "$LIBGLOSS_BUILD/libgloss_htif.a"
 ```
 
-You need to make sure the modified `libgloss` folder has been copied to:
+Make sure the modified `libgloss` folder has been copied to:
 
 ```text
 ~/chipyard/toolchains/libgloss/
@@ -421,5 +413,3 @@ Dump file:        counter_min_context.bin
 CSV output:       counter_min_test.csv
 JSON output:      counter_min_test.json
 ```
-
-Do not mix this test with `finaltest.riscv` unless you intentionally build and run a separate test case.
