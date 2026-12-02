@@ -37,9 +37,13 @@ bash "$repo/scripts/install-chipyard-overlay.sh" "$chipyard"
 (
   cd "$chipyard"
   source ./env.sh
+  export JAVA_TOOL_OPTIONS="-Xmx3200m -Xss2m -XX:+UseSerialGC -XX:ActiveProcessorCount=3 -Dsbt.task.cpus=2"
+  make -C sims/verilator -j4 CONFIG=RocketConfig verilog
   make -C sims/verilator -j4 CONFIG=RocketConfig
 )
 ```
+
+The JVM settings above were verified on the Ubuntu build host. Initialize the Conda shell hook for your installation before sourcing Chipyard's environment.
 
 Chipyard writes the model to `sims/verilator/simulator-chipyard.harness-RocketConfig`. When rebuilding a test ELF, use the RV64 toolchain and patched HTIF library. The original minimum ELF is already included at `tests/counter_min_test.riscv`. Its SHA-256 is `db5949894b722c4e3b61dc8d7ce7907df5b667f08c3c759281a1ac3ae3aef8d7`. The linker script and file-output sources are described in `libgloss/SSA-HPM.md`.
 
@@ -65,6 +69,8 @@ python3 -B "$repo/tests/parse_ssa_hpm_dump.py" \
 ```
 
 For the published tagged model, the 137,392-byte dump contains two valid contexts, `f2` and `f2/f3`. The aggregate counts are **3,710 cycles**, **1,797 retired instructions**, **2 data-cache acquire events**, **269 blocked cycles** and **0 data TLB misses**. The parser reports decoded callee PCs and checks dictionary reachability in strict mode. The original November minimum test can be replayed with the model, test and parser in the `01-counter-min.tar.gz` archive.
+
+A rebuild from this overlay generated all 485 RTL files byte for byte as in the experiment package. The rebuilt simulator also reproduced the frozen tagged profile for the single-iteration CRC32 run at 31,736 target cycles.
 
 ## 5. Download the experiments and reproduce the comparisons
 
