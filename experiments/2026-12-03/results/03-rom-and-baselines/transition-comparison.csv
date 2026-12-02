@@ -1,0 +1,8 @@
+program,event,count,round1_min_cycles,round1_median_cycles,round1_max_cycles,round1_median_rom_instret,round2_min_cycles,round2_median_cycles,round2_max_cycles,round2_median_rom_instret
+counter_min_test,create,2,315,370.5,426,98.0,308,349.0,390,86.0
+counter_min_test,return,1,142,142,142,53,149,149,149,49
+counter_min_test,root_return,1,135,135,135,47,140,140,140,40
+finaltest,create,27,249,291,426,114,236,279,411,97
+finaltest,return,36,82,82.0,142,53.0,80,80.0,149,46.0
+finaltest,reuse,10,139,143.5,183,91.0,122,128.0,162,70.0
+finaltest,root_return,1,78,78,78,47,76,76,76,40

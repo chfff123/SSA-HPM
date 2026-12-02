@@ -1,0 +1,41 @@
+{
+  "crc32": {
+    "one_loop_ssa_bytes": 312,
+    "long_ssa_bytes": 312,
+    "one_loop_paths": 4,
+    "long_paths": 4,
+    "same_paths": true,
+    "one_loop_wire_bytes": 5243,
+    "long_wire_bytes": 138597,
+    "wire_growth": 26.43467480450124,
+    "short_fields_verified_per_model": 24,
+    "elf": "005bfa2f8e6cf79b841ed5cc7a8ffbdace1b5dd1bf3dbfa4f8b8b023700ee8f9",
+    "short_ssa_receipt": "runs/short-reference/crc32-n1/crc32--ssa/receipt.json"
+  },
+  "slre": {
+    "one_loop_ssa_bytes": 1016,
+    "long_ssa_bytes": 1016,
+    "one_loop_paths": 15,
+    "long_paths": 15,
+    "same_paths": true,
+    "one_loop_wire_bytes": 2428,
+    "long_wire_bytes": 137476,
+    "wire_growth": 56.621087314662276,
+    "short_fields_verified_per_model": 90,
+    "elf": "d3499763e3815684b0e6b80ad16690d1c42fdf8040389dcf6e605321165b1b00",
+    "short_ssa_receipt": "runs/short-reference/slre-n1/slre--ssa/receipt.json"
+  },
+  "picojpeg": {
+    "one_loop_ssa_bytes": 1336,
+    "long_ssa_bytes": 1336,
+    "one_loop_paths": 20,
+    "long_paths": 20,
+    "same_paths": true,
+    "one_loop_wire_bytes": 24974,
+    "long_wire_bytes": 149311,
+    "wire_growth": 5.978657804116281,
+    "short_fields_verified_per_model": 120,
+    "elf": "1e689eb9ddb6e8379e10ff0107febcec78b21d0fc541e568b3be67db3a845834",
+    "short_ssa_receipt": "runs/short-reference/picojpeg-n1/picojpeg--ssa/receipt.json"
+  }
+}

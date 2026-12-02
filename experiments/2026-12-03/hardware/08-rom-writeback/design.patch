@@ -1,0 +1,254 @@
+--- a/generators/chipyard/src/main/scala/SCCodeTable.scala
++++ b/generators/chipyard/src/main/scala/SCCodeTable.scala
+@@ -200,10 +200,10 @@
+     def emitJalAbs(abs: Int): Unit =
+       emit(encodeJal(0, abs - pc))
+ 
+-    def emitJalLabel(name: String): Unit = {
++    def emitJalLabel(name: String, link: Int = 0): Unit = {
+       val idx = insts.length
+       insts += 0
+-      patches += (() => insts(idx) = encodeJal(0, labels(name) - (base + idx * 4)))
++      patches += (() => insts(idx) = encodeJal(link, labels(name) - (base + idx * 4)))
+     }
+ 
+     def emitBeqLabel(rs1: Int, rs2: Int, name: String): Unit = {
+@@ -285,8 +285,8 @@
+     emitResumeApplication(a)
+   }
+ 
+-  def emitAddDeltaCounter(a: Asm, deltaCSR: Int, hpeOff: Int, skipZero: Boolean = false): Unit = {
+-    val done = s"delta_done_$hpeOff"
++  def emitAddDeltaCounter(a: Asm, deltaCSR: Int, hpeOff: Int, skipZero: Boolean = false, scope: String = ""): Unit = {
++    val done = s"${scope}delta_done_$hpeOff"
+     if (skipZero) {
+       a.emit(encodeCsrr(regTmp0, deltaCSR))
+       a.emitBeqLabel(regTmp0, 0, done)
+@@ -301,14 +301,14 @@
+     if (skipZero) a.label(done)
+   }
+ 
+-  def emitAddAllDeltasToHpe(a: Asm): Unit = {
++  def emitAddAllDeltasToHpe(a: Asm, scope: String = ""): Unit = {
+     import SSAHPMConsts._
+     emitAddDeltaCounter(a, CSR_SSC_DELTA_CYCLE, HPE_CYCLE_OFF)
+     emitAddDeltaCounter(a, CSR_SSC_DELTA_TIME, HPE_TIME_OFF)
+     emitAddDeltaCounter(a, CSR_SSC_DELTA_INSTRET, HPE_INSTRET_OFF)
+-    emitAddDeltaCounter(a, CSR_SSC_DELTA_DMISS, HPE_DMISS_OFF, skipZero = true)
++    emitAddDeltaCounter(a, CSR_SSC_DELTA_DMISS, HPE_DMISS_OFF, skipZero = true, scope = scope)
+     emitAddDeltaCounter(a, CSR_SSC_DELTA_DBLOCKED, HPE_DBLOCKED_OFF)
+-    emitAddDeltaCounter(a, CSR_SSC_DELTA_DTLB_MISS, HPE_DTLB_MISS_OFF, skipZero = true)
++    emitAddDeltaCounter(a, CSR_SSC_DELTA_DTLB_MISS, HPE_DTLB_MISS_OFF, skipZero = true, scope = scope)
+   }
+ 
+   def emitAccumulateContextIfValid(a: Asm, idReg: Int, doneLabel: String): Unit = {
+@@ -317,6 +317,37 @@
+     a.emitBeqLabel(regTmp0, 0, doneLabel)
+     emitHpeBaseFromId(a, regWalker, idReg)
+     emitAddAllDeltasToHpe(a)
++  }
++
++  def emitNewRecord(a: Asm): Unit = {
++    emitHpeBaseFromId(a, regWalker, regLookupId)
++    a.emit(encodeAddi(regTmp0, 0, 1))
++    a.emit(encodeSd(regTmp0, regWalker, SSAHPMConsts.HPE_VALID_OFF))
++    a.emit(encodeSd(regTarget, regWalker, SSAHPMConsts.HPE_CALLEE_OFF))
++    a.emit(encodeSd(regTmp1, regWalker, SSAHPMConsts.HPE_PARENT_OFF))
++    a.emit(encodeSd(0, regWalker, SSAHPMConsts.HPE_NEXT_OFF))
++    a.emit(encodeSd(0, regWalker, SSAHPMConsts.HPE_CYCLE_OFF))
++    a.emit(encodeSd(0, regWalker, SSAHPMConsts.HPE_TIME_OFF))
++    a.emit(encodeSd(0, regWalker, SSAHPMConsts.HPE_INSTRET_OFF))
++    a.emit(encodeSd(0, regWalker, SSAHPMConsts.HPE_DMISS_OFF))
++    a.emit(encodeSd(0, regWalker, SSAHPMConsts.HPE_DBLOCKED_OFF))
++    a.emit(encodeSd(0, regWalker, SSAHPMConsts.HPE_DTLB_MISS_OFF))
++  }
++
++  def emitPushCreated(a: Asm): Unit = {
++    a.emit(encodeAddi(regTmp0, regTmp0, 1))
++    a.emit(encodeSlli(regWalker, regTmp0, SSAHPMConsts.SC_STACK_SLOT_SHIFT))
++    a.emit(encodeSub(regWalker, regBase, regWalker))
++
++    emitPackSCStackEntry(a, regBucket, regTmp1, regTarget)
++    a.emit(encodeSd(regBucket, regWalker, SSAHPMConsts.SC_STACK_ENTRY_OFF))
++
++    a.emit(encodeCsrw(SSAHPMConsts.CSR_SSC_STACK_SP, regTmp0))
++    a.emit(encodeCsrw(SSAHPMConsts.CSR_SSC_CURSC, regLookupId))
++    a.emit(encodeAddi(regTmp0, regLookupId, 1))
++    a.emit(encodeCsrw(SSAHPMConsts.CSR_SSC_NEXTFREE, regTmp0))
++
++    emitResumeApplication(a)
+   }
+ 
+   val hash = new Asm(hashOff)
+@@ -347,10 +378,28 @@
+   emitDictHeadAddr(lookup, regWalker, regBucket)
+   lookup.emit(encodeLw(regLookupId, regWalker, SSAHPMConsts.SC_DICT_HEAD_OFF))
+   require(SSAHPMConsts.SC_MAX_CHAIN_WALK >= 1 && SSAHPMConsts.SC_MAX_CHAIN_WALK <= 2047)
++  // Empty is known from the dictionary load. Keep its publication and stack
++  // update consecutive; a populated head enters the bounded candidate walk.
++  lookup.emitBneLabel(regLookupId, 0, "nonempty")
++  lookup.emit(encodeAddi(regBucket, regWalker, 0))
++  lookup.emit(encodeCsrw(SSAHPMConsts.CSR_SSC_LOOKUP_HIT, 0))
++  lookup.emit(encodeCsrr(regLookupId, SSAHPMConsts.CSR_SSC_NEXTFREE))
++  lookup.emit(encodeCsrw(SSAHPMConsts.CSR_SSC_LOOKUP_ID, regLookupId))
++  lookup.emitBeqLabel(regLookupId, 0, "empty_record_full")
++  lookup.emit(encodeSltiu(regTmp0, regLookupId, SSAHPMConsts.HPE_RECORD_NUM + 1))
++  lookup.emitBeqLabel(regTmp0, 0, "empty_record_full")
++  lookup.emit(encodeCsrr(regTmp0, SSAHPMConsts.CSR_SSC_STACK_SP))
++  lookup.emit(encodeSltiu(regWalker, regTmp0, SSAHPMConsts.SC_STACK_DEPTH))
++  lookup.emitBeqLabel(regWalker, 0, "stack_full")
++  lookup.emit(encodeCsrwi(SSAHPMConsts.CSR_SSC_CTRL, SSAHPMConsts.SC_CTRL_CREATE))
++  emitNewRecord(lookup)
++  lookup.emit(encodeSw(regLookupId, regBucket, SSAHPMConsts.SC_DICT_HEAD_OFF))
++  lookup.emit(encodeCsrr(regTmp0, SSAHPMConsts.CSR_SSC_STACK_SP))
++  emitPushCreated(lookup)
++
++  lookup.label("nonempty")
+   lookup.emit(encodeAddi(regBucket, 0, SSAHPMConsts.SC_MAX_CHAIN_WALK))
+-
+   lookup.label("loop")
+-  lookup.emitBeqLabel(regLookupId, 0, "miss")
+   lookup.emit(encodeSltiu(regTmp0, regLookupId, SSAHPMConsts.HPE_RECORD_NUM + 1))
+   lookup.emitBeqLabel(regTmp0, 0, "invalid_link")
+ 
+@@ -382,7 +431,9 @@
+   lookup.label("next")
+   lookup.emit(encodeLd(regLookupId, regWalker, SSAHPMConsts.HPE_NEXT_OFF))
+   lookup.emit(encodeAddi(regBucket, regBucket, -1))
+-  lookup.emitBneLabel(regBucket, 0, "loop")
++  lookup.emitBeqLabel(regBucket, 0, "chain_full")
++  lookup.emitBneLabel(regLookupId, 0, "loop")
++  lookup.emitJalLabel("miss")
+   // Eight nonmatching valid candidates already occupy this bucket.
+   emitReject(lookup, "chain_full", SSAHPMConsts.SC_CTRL_FAIL_CHAIN)
+   emitReject(lookup, "stack_full", SSAHPMConsts.SC_CTRL_FAIL_STACK)
+@@ -393,6 +444,7 @@
+   lookup.emit(encodeCsrr(regLookupId, SSAHPMConsts.CSR_SSC_NEXTFREE))
+   lookup.emit(encodeCsrw(SSAHPMConsts.CSR_SSC_LOOKUP_ID, regLookupId))
+   lookup.emitJalAbs(createOff)
++  emitReject(lookup, "empty_record_full", SSAHPMConsts.SC_CTRL_FAIL_RECORD)
+ 
+   val create = new Asm(createOff)
+   create.emit(encodeCsrr(regBase, SSAHPMConsts.CSR_SSC_BASE))
+@@ -409,18 +461,7 @@
+   create.emitBeqLabel(regWalker, 0, "stack_full")
+   create.emit(encodeCsrwi(SSAHPMConsts.CSR_SSC_CTRL, SSAHPMConsts.SC_CTRL_CREATE))
+ 
+-  emitHpeBaseFromId(create, regWalker, regLookupId)
+-  create.emit(encodeAddi(regTmp0, 0, 1))
+-  create.emit(encodeSd(regTmp0, regWalker, SSAHPMConsts.HPE_VALID_OFF))
+-  create.emit(encodeSd(regTarget, regWalker, SSAHPMConsts.HPE_CALLEE_OFF))
+-  create.emit(encodeSd(regTmp1, regWalker, SSAHPMConsts.HPE_PARENT_OFF))
+-  create.emit(encodeSd(0, regWalker, SSAHPMConsts.HPE_NEXT_OFF))
+-  create.emit(encodeSd(0, regWalker, SSAHPMConsts.HPE_CYCLE_OFF))
+-  create.emit(encodeSd(0, regWalker, SSAHPMConsts.HPE_TIME_OFF))
+-  create.emit(encodeSd(0, regWalker, SSAHPMConsts.HPE_INSTRET_OFF))
+-  create.emit(encodeSd(0, regWalker, SSAHPMConsts.HPE_DMISS_OFF))
+-  create.emit(encodeSd(0, regWalker, SSAHPMConsts.HPE_DBLOCKED_OFF))
+-  create.emit(encodeSd(0, regWalker, SSAHPMConsts.HPE_DTLB_MISS_OFF))
++  emitNewRecord(create)
+ 
+   emitDictHeadAddr(create, regTarget, regBucket)
+   create.emit(encodeLw(regWalker, regTarget, SSAHPMConsts.SC_DICT_HEAD_OFF))
+@@ -451,19 +492,7 @@
+   create.emit(encodeCsrr(regTmp0, SSAHPMConsts.CSR_SSC_STACK_SP))
+   create.emit(encodeCsrr(regTmp1, SSAHPMConsts.CSR_SSC_CURSC))
+   create.emit(encodeCsrr(regTarget, SSAHPMConsts.CSR_SSC_ARG0))
+-  create.emit(encodeAddi(regTmp0, regTmp0, 1))
+-  create.emit(encodeSlli(regWalker, regTmp0, SSAHPMConsts.SC_STACK_SLOT_SHIFT))
+-  create.emit(encodeSub(regWalker, regBase, regWalker))
+-
+-  emitPackSCStackEntry(create, regBucket, regTmp1, regTarget)
+-  create.emit(encodeSd(regBucket, regWalker, SSAHPMConsts.SC_STACK_ENTRY_OFF))
+-
+-  create.emit(encodeCsrw(SSAHPMConsts.CSR_SSC_STACK_SP, regTmp0))
+-  create.emit(encodeCsrw(SSAHPMConsts.CSR_SSC_CURSC, regLookupId))
+-  create.emit(encodeAddi(regTmp0, regLookupId, 1))
+-  create.emit(encodeCsrw(SSAHPMConsts.CSR_SSC_NEXTFREE, regTmp0))
+-
+-  emitResumeApplication(create)
++  emitPushCreated(create)
+ 
+   emitReject(create, "overflow", SSAHPMConsts.SC_CTRL_FAIL_LINK)
+   emitReject(create, "record_full", SSAHPMConsts.SC_CTRL_FAIL_RECORD)
+@@ -515,26 +544,29 @@
+   for (bank <- Seq(SSAHPMConsts.SC_CTRL_SPILL_PARENT, SSAHPMConsts.SC_CTRL_SPILL_CHILD)) {
+     spill.emit(encodeCsrwi(SSAHPMConsts.CSR_SSC_CTRL, bank))
+     spill.emit(encodeCsrr(regLookupId, SSAHPMConsts.CSR_EDGE_ID))
++    spill.emit(encodeCsrr(regTarget, SSAHPMConsts.CSR_EDGE_PENDING))
+     val deferredOnly = s"deferred_$bank"
+     val complete = s"done_$bank"
+     spill.emitBneLabel(regLookupId, regTmp1, deferredOnly)
+     emitHpeBaseFromId(spill, regWalker, regLookupId)
+-    for ((source, delta, offset) <- spillFields) {
+-      spill.emit(encodeCsrr(regTmp0, source))
+-      spill.emit(encodeCsrr(regLookupId, delta))
+-      spill.emit(encodeLd(regTarget, regWalker, offset))
+-      spill.emit(encodeAdd(regTmp0, regTmp0, regLookupId))
+-      spill.emit(encodeAdd(regTarget, regTarget, regTmp0))
+-      spill.emit(encodeSd(regTarget, regWalker, offset))
+-    }
+-    spill.emit(encodeAddi(regBucket, 0, 1))
++    // A cleared pending bit guarantees all five deferred increments are zero.
++    // Keep the six live CSR values independent, including CYCLE and TIME.
++    val liveOnly = s"live_only_$bank"
++    val markSettled = s"mark_settled_$bank"
++    spill.emitBeqLabel(regTarget, 0, liveOnly)
++    spill.emitJalLabel("merge_live_deferred", regBucket)
++    spill.emitJalLabel(markSettled)
++    spill.label(liveOnly)
++    emitAddAllDeltasToHpe(spill, scope = s"live_${bank}_")
++    spill.label(markSettled)
++    // The positive record displacement also marks that the live interval was settled.
++    spill.emit(encodeSub(regBucket, regBase, regWalker))
+     spill.emitJalLabel(complete)
+     spill.label(deferredOnly)
+-    spill.emit(encodeCsrr(regTmp0, SSAHPMConsts.CSR_EDGE_PENDING))
+-    spill.emitBeqLabel(regTmp0, 0, complete)
++    spill.emitBeqLabel(regTarget, 0, complete)
+     emitHpeBaseFromId(spill, regWalker, regLookupId)
+     for ((source, _, offset) <- spillFields) {
+-      spill.emit(encodeCsrr(regTmp0, source))
++      if (offset != SSAHPMConsts.HPE_TIME_OFF) spill.emit(encodeCsrr(regTmp0, source))
+       val skip = s"zero_${bank}_$offset"
+       val sparse = offset == SSAHPMConsts.HPE_DMISS_OFF || offset == SSAHPMConsts.HPE_DTLB_MISS_OFF
+       if (sparse) spill.emitBeqLabel(regTmp0, 0, skip)
+@@ -550,8 +582,7 @@
+   spill.emit(encodeAddi(regLookupId, 0, SSAHPMConsts.SC_TYPE_CALL))
+   spill.emitBeqLabel(regTmp0, regLookupId, "call")
+   spill.emitBeqLabel(regBucket, 0, "ordinary_return")
+-  spill.emit(encodeAddi(regLookupId, regTmp1, 0))
+-  emitHpeBaseFromId(spill, regWalker, regLookupId)
++  spill.emit(encodeSub(regWalker, regBase, regBucket))
+   spill.emitJalAbs(settledReturn)
+   spill.label("ordinary_return")
+   spill.emitJalAbs(recordOff)
+@@ -573,6 +604,28 @@
+   spill.label("ordinary_call")
+   spill.emitJalAbs(hashOff)
+ 
++  // x29 is scratch until the caller records the matched HPE displacement.
++  // A private ROM return through x29 leaves the application return path untouched.
++  spill.label("merge_live_deferred")
++  for ((source, delta, offset) <- spillFields) {
++    // CYCLE and TIME share the deferred increment, but have independent
++    // live deltas and independent 64-bit totals in the record.
++    if (offset != SSAHPMConsts.HPE_TIME_OFF) spill.emit(encodeCsrr(regTmp0, source))
++    spill.emit(encodeCsrr(regLookupId, delta))
++    val sparse = offset == SSAHPMConsts.HPE_DMISS_OFF || offset == SSAHPMConsts.HPE_DTLB_MISS_OFF
++    val skip = s"merged_zero_$offset"
++    if (!sparse) spill.emit(encodeLd(regTarget, regWalker, offset))
++    spill.emit(encodeAdd(regLookupId, regTmp0, regLookupId))
++    if (sparse) {
++      spill.emitBeqLabel(regLookupId, 0, skip)
++      spill.emit(encodeLd(regTarget, regWalker, offset))
++    }
++    spill.emit(encodeAdd(regTarget, regTarget, regLookupId))
++    spill.emit(encodeSd(regTarget, regWalker, offset))
++    if (sparse) spill.label(skip)
++  }
++  spill.emit(encodeJalr(0, regBucket, 0))
++
+   require(hash.bytes   <= (lookupOff - hashOff),   "HASH section overflow")
+   require(lookup.bytes <= (createOff - lookupOff), "LOOKUP section overflow")
+   require(create.bytes <= (recordOff - createOff), "CREATE section overflow")

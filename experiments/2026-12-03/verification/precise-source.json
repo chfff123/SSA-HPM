@@ -1,0 +1,12 @@
+{
+  "chipyard": {
+    "upstream_revision": "ee46501fcbc2b8ee5fec738ff370e0b25f2b912c",
+    "source_files_verified": 2,
+    "patch_sha256": "863848622be4efb62a37913bf5ea9b9a7a6189935e3596d4649c28d66eb19f15"
+  },
+  "rocket-chip": {
+    "upstream_revision": "8f1e33b253e3bce741861c0a2e3ba8b7ff85b292",
+    "source_files_verified": 3,
+    "patch_sha256": "0b37c270120076161cbfafa8b7968d706f03f93aa96624320e629079f08ded48"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "root": "/home/chfff/ssa-hpm/experiments/2026-12-03-134kib-long-window",
+  "device": 2051,
+  "initial_free": 24956420096,
+  "simulators": {
+    "stock": {
+      "source": "/home/chfff/ssa-hpm-paper-20261124.irdf0X/models/stock/simulator",
+      "sha256": "26c3a84164fe0403946c2ff95bca1628fd0bd4e99d73357f83c454bf930f5d2b"
+    },
+    "ssa": {
+      "source": "/dev/shm/ssa-tags-V7p39lHx/models/tagged/simulator",
+      "sha256": "3b317784fb34b263c55e51927f8b7d225084671caec11a686396df014211949e"
+    },
+    "bt8r": {
+      "source": "/dev/shm/ssa-boundary-45WEFBOn/models/bt8r/simulator",
+      "sha256": "5bf977f02b7710a16bf249612fc08cfeb5638180075c9c316b5879edaf5ef2f9"
+    }
+  },
+  "source_baseline": "/dev/shm/ssa-boundary-45WEFBOn",
+  "source_elf_flags": "/home/chfff/ssa-hpm-submission-20261124.o7MdAS/inputs/natural",
+  "budget_bytes": 137216
+}

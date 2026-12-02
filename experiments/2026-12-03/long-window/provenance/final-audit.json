@@ -1,0 +1,15 @@
+{
+  "completed": "2026-12-03T00:41:32.970216+08:00",
+  "receipt_counts": {
+    "calibration": 6,
+    "short-reference": 3,
+    "window": 9
+  },
+  "validated_workloads": [
+    "crc32",
+    "picojpeg",
+    "slre"
+  ],
+  "filesystem": "/dev/sda3 ext4",
+  "sim_inputs_and_outputs_on_system_disk": true
+}

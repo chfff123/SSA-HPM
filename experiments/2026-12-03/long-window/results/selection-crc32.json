@@ -1,0 +1,35 @@
+{
+  "workload": "crc32",
+  "budget": 137216,
+  "repetitions": 27,
+  "calibration": [
+    {
+      "case": "/home/chfff/ssa-hpm/experiments/2026-12-03-134kib-long-window/runs/calibration/crc32-n1/crc32--bt8r-p1-l1",
+      "model": "bt8r",
+      "repetitions": 1,
+      "cycles": 29930,
+      "wire": 5243,
+      "seconds": 25.16
+    },
+    {
+      "case": "/home/chfff/ssa-hpm/experiments/2026-12-03-134kib-long-window/runs/calibration/crc32-n2/crc32--bt8r-p1-l1",
+      "model": "bt8r",
+      "repetitions": 2,
+      "cycles": 57587,
+      "wire": 10372,
+      "seconds": 30.34
+    }
+  ],
+  "wire_growth": 5129,
+  "trace_attempts": [
+    {
+      "repetitions": 27,
+      "wire": 138597
+    }
+  ],
+  "final": {
+    "stock": "runs/window/crc32-n27/crc32--stock",
+    "ssa": "runs/window/crc32-n27/crc32--ssa",
+    "bt8r": "runs/window/crc32-n27/crc32--bt8r-p1-l1"
+  }
+}

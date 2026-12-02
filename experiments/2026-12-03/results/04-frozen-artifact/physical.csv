@@ -1,0 +1,6 @@
+design,area_um2,arrival_ns,slack_ns
+stock-core,62978.958,4.0045,0.9588
+previous-core,84191.128,4.093,0.8678
+current-core,91051.268,4.0315,0.9345
+previous-rom,748.79,0.5782,4.4218
+current-rom,732.83,0.6282,4.3718

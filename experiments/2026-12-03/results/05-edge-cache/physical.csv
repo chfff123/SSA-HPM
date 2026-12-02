@@ -1,0 +1,5 @@
+model,top,area_um2,arrival_ns,slack_ns
+edge,Rocket,99614.872,4.217,0.7482
+edge,sccodetableClockSinkDomain,909.986,0.6829,4.3171
+compact,Rocket,93646.364,4.3447,0.6205
+compact,sccodetableClockSinkDomain,909.986,0.6829,4.3171

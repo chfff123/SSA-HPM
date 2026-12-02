@@ -1,0 +1,30 @@
+{
+  "files": {
+    "generators/chipyard/src/main/scala/SCCodeTable.scala": {
+      "pointer": "29ab1cc7e02f6d21dfefe3219d26aac8f5801051b6bb3230a7f1692a3b87bd3e",
+      "tagged": "ee540d5901dd3e21502526ed62b294285910c0b40e5e656edba65c5ddd3d5302"
+    },
+    "generators/chipyard/src/main/scala/System.scala": {
+      "pointer": "7df4c3fd5ae9c8199a27b92ac35570aabf3f957dc522c57a867f60b47178794c",
+      "tagged": "7df4c3fd5ae9c8199a27b92ac35570aabf3f957dc522c57a867f60b47178794c"
+    },
+    "generators/rocket-chip/src/main/scala/rocket/CSR.scala": {
+      "pointer": "19da0040487a984be61e26eea6b29e580e88a8fe6086a44016c7691640b84dec",
+      "tagged": "c31ff2eebc4818fa43a69e0b95eb689a48a5fb933f7aac085d8a5626a611a401"
+    },
+    "generators/rocket-chip/src/main/scala/rocket/RocketCore.scala": {
+      "pointer": "528b19a6f3596775069e96c4827154c1c8e1483f31c099f58736f371640b23c1",
+      "tagged": "0596ee55998a186fc3a52893555fce159e0797f3539b7e75ee3218cb21841ebe"
+    },
+    "generators/rocket-chip/src/main/scala/rocket/ssahpm/SSAHPM.scala": {
+      "pointer": "2e9f3c43f373fb47020b4747f113f1e6beec85e8c517979f4741887dc739ed6e",
+      "tagged": "2e9f3c43f373fb47020b4747f113f1e6beec85e8c517979f4741887dc739ed6e"
+    },
+    "generators/rocket-chip/src/main/scala/rocket/ssahpm/SsaHpmWordGate.scala": {
+      "pointer": "02fa616c9c13cac5a10363a931151954d15f1df82487df1b2aa37971e5d606b9",
+      "tagged": "02fa616c9c13cac5a10363a931151954d15f1df82487df1b2aa37971e5d606b9"
+    }
+  },
+  "changed": 3,
+  "patch_sha256": "e0fef9fe7d4928393cccc4b25d12725b6de4effe2599079156d7c71f1c08ee66"
+}

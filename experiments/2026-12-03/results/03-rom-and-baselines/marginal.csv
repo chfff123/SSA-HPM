@@ -1,0 +1,7 @@
+loop_length,method,extra_cycles_per_additional_call
+1,round1,222.226
+1,round2,202.903
+1,software,173.161
+128,round1,222.323
+128,round2,208.613
+128,software,179.0

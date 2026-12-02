@@ -1,0 +1,425 @@
+{
+  "capacity_bytes": 137216,
+  "workloads": [
+    {
+      "workload": "crc32",
+      "stream_bytes": 138597,
+      "retained_bytes": 137216,
+      "partial_last_packet": true,
+      "paths_complete": 4,
+      "paths_seen": 4,
+      "paths_with_differences": 3,
+      "different_fields": 11,
+      "compared_fields": 24,
+      "differences": [
+        {
+          "path": [
+            "0x80000824"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80000824",
+            "0x800006c0"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret",
+            "dmiss",
+            "dblocked"
+          ]
+        },
+        {
+          "path": [
+            "0x80000824",
+            "0x800006c0",
+            "0x8000083c"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        }
+      ],
+      "leaders_by_exclusive_cycles": {
+        "bt8r_full": [
+          [
+            "0x80000824",
+            "0x800006c0",
+            "0x8000083c"
+          ]
+        ],
+        "bt8r_prefix": [
+          [
+            "0x80000824",
+            "0x800006c0",
+            "0x8000083c"
+          ]
+        ],
+        "ssa": [
+          [
+            "0x80000824",
+            "0x800006c0",
+            "0x8000083c"
+          ]
+        ]
+      },
+      "leaders_match": true
+    },
+    {
+      "workload": "slre",
+      "stream_bytes": 137476,
+      "retained_bytes": 137216,
+      "partial_last_packet": true,
+      "paths_complete": 15,
+      "paths_seen": 15,
+      "paths_with_differences": 9,
+      "different_fields": 27,
+      "compared_fields": 90,
+      "differences": [
+        {
+          "path": [
+            "0x80001848"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80001848",
+            "0x80001754"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80001848",
+            "0x80001754",
+            "0x8000115c"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80001848",
+            "0x80001754",
+            "0x8000115c",
+            "0x80001060"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80001848",
+            "0x80001754",
+            "0x8000115c",
+            "0x80001060",
+            "0x8000087c"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80001848",
+            "0x80001754",
+            "0x8000115c",
+            "0x80001060",
+            "0x8000087c",
+            "0x8000087c"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80001848",
+            "0x80001754",
+            "0x8000115c",
+            "0x80001060",
+            "0x8000087c",
+            "0x8000087c",
+            "0x80001060"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80001848",
+            "0x80001754",
+            "0x8000115c",
+            "0x80001060",
+            "0x8000087c",
+            "0x8000087c",
+            "0x80001060",
+            "0x8000087c"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80001848",
+            "0x80001754",
+            "0x8000115c",
+            "0x80001060",
+            "0x8000087c",
+            "0x8000087c",
+            "0x80001060",
+            "0x8000087c",
+            "0x800006c0"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        }
+      ],
+      "leaders_by_exclusive_cycles": {
+        "bt8r_full": [
+          [
+            "0x80001848",
+            "0x80001754",
+            "0x8000115c",
+            "0x80001060",
+            "0x8000087c",
+            "0x8000087c",
+            "0x80001060",
+            "0x8000087c"
+          ]
+        ],
+        "bt8r_prefix": [
+          [
+            "0x80001848",
+            "0x80001754",
+            "0x8000115c",
+            "0x80001060",
+            "0x8000087c",
+            "0x8000087c",
+            "0x80001060",
+            "0x8000087c"
+          ]
+        ],
+        "ssa": [
+          [
+            "0x80001848",
+            "0x80001754",
+            "0x8000115c",
+            "0x80001060",
+            "0x8000087c",
+            "0x8000087c",
+            "0x80001060",
+            "0x8000087c"
+          ]
+        ]
+      },
+      "leaders_match": true
+    },
+    {
+      "workload": "picojpeg",
+      "stream_bytes": 149311,
+      "retained_bytes": 137216,
+      "partial_last_packet": true,
+      "paths_complete": 20,
+      "paths_seen": 20,
+      "paths_with_differences": 10,
+      "different_fields": 30,
+      "compared_fields": 120,
+      "differences": [
+        {
+          "path": [
+            "0x80000870"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80000870",
+            "0x80000730"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80000870",
+            "0x80000730",
+            "0x80001df8"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80000870",
+            "0x80000730",
+            "0x80001df8",
+            "0x80001644"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80000870",
+            "0x80000730",
+            "0x80001df8",
+            "0x80001644",
+            "0x80001564"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80000870",
+            "0x80000730",
+            "0x80001df8",
+            "0x80001644",
+            "0x80001564",
+            "0x800014b8"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80000870",
+            "0x80000730",
+            "0x80001df8",
+            "0x8000171c"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80000870",
+            "0x80000730",
+            "0x80001df8",
+            "0x8000171c",
+            "0x800014b8"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80000870",
+            "0x80000730",
+            "0x80001df8",
+            "0x8000171c",
+            "0x800014b8",
+            "0x800006c0"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        },
+        {
+          "path": [
+            "0x80000870",
+            "0x80000730",
+            "0x80001df8",
+            "0x8000171c",
+            "0x800014b8",
+            "0x800006c0",
+            "0x80004c64"
+          ],
+          "fields": [
+            "cycle",
+            "time",
+            "instret"
+          ]
+        }
+      ],
+      "leaders_by_exclusive_cycles": {
+        "bt8r_full": [
+          [
+            "0x80000870",
+            "0x80000730",
+            "0x80001df8"
+          ]
+        ],
+        "bt8r_prefix": [
+          [
+            "0x80000870",
+            "0x80000730",
+            "0x80001df8"
+          ]
+        ],
+        "ssa": [
+          [
+            "0x80000870",
+            "0x80000730",
+            "0x80001df8"
+          ]
+        ]
+      },
+      "leaders_match": true
+    }
+  ]
+}

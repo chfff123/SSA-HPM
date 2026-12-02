@@ -1,0 +1,10 @@
+{
+  "variant": "tagged",
+  "area_um2": 122817,
+  "setup_ns": 0.569678,
+  "hold_ns": 0.078949,
+  "drc": 0,
+  "netlist_sha256": "64e501c4db1427ba090b3dd4699f0d38659ad468a96dd97801454702ad97f969",
+  "routed_sha256": "a6d7104b468af11a73c8c2dbed355fdb5ae1ddce950af2425a7868e4bf56cb66",
+  "spef_gz_sha256": "5e6c60eb4589d30baa7f39384775686d3cdef6ab28034405fa77562a13ffd174"
+}

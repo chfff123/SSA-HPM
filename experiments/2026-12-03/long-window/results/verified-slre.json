@@ -1,0 +1,48 @@
+{
+  "workload": "slre",
+  "repetitions": 58,
+  "elf": "d3499763e3815684b0e6b80ad16690d1c42fdf8040389dcf6e605321165b1b00",
+  "program_value": 102,
+  "cycles": {
+    "stock": 1551493,
+    "ssa": 3032098,
+    "bt8r": 1551493
+  },
+  "retired": {
+    "stock": 1295754,
+    "ssa": 2123177,
+    "bt8r": 1295754
+  },
+  "simulator_seconds": {
+    "stock": 371.97,
+    "ssa": 718.38,
+    "bt8r": 315.11
+  },
+  "profile_bytes": 1016,
+  "ssa_contexts": 15,
+  "wire_bytes": 137476,
+  "wire_sha256": "dceb49b1483c796a3a3f966d9790eabb9a0c1dac43bc594c78e3b902ab97d9f1",
+  "events": 38168,
+  "fifo_drops": 0,
+  "peak_fifo_at_event": 0,
+  "roi_cycles": 1551485,
+  "last_byte_after_stop_cycles": 2,
+  "application_retirements": 1295751,
+  "pc_opcode_sha256": "441845dbfcf680143a8909c27efa528cfc6dc7766e10e33dda95fc907cc8fe6c",
+  "path_visits": 19084,
+  "paths": 15,
+  "six_fields_checked_per_model": 90,
+  "retention": {
+    "capacity_bytes": 137216,
+    "retained_bytes": 137216,
+    "overflow_bytes": 260,
+    "complete_packets": 38089,
+    "partial_last_packet": true,
+    "root_end_retained": false,
+    "cycles_in_complete_packets": 1548387,
+    "sha256": "5c864474263717edd90e648894040f1b726eab33286acbe5407a42d6b830c4ea",
+    "event_coverage": 0.9979302033116747,
+    "cycle_coverage": 0.9980032033825658
+  },
+  "validation": "PASS"
+}

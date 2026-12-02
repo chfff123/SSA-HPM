@@ -1,0 +1,38 @@
+--- a/generators/rocket-chip/src/main/scala/rocket/RocketCore.scala
++++ b/generators/rocket-chip/src/main/scala/rocket/RocketCore.scala
+@@ -1613,7 +1613,6 @@
+   val edgeValid = RegInit(false.B)
+   val edgeParent = Reg(UInt(edgeIdWidth.W))
+   val edgeChild = Reg(UInt(edgeIdWidth.W))
+-  val edgeTarget = Reg(UInt(46.W))
+   val edgeFill = RegInit(false.B)
+   val edgeDirty = RegInit(false.B)
+   // A successful slow push is the last writer of this physical stack slot.
+@@ -1625,6 +1624,9 @@
+   val memoParent = Reg(Vec(memoEntries, UInt(edgeIdWidth.W)))
+   val memoChild = Reg(Vec(memoEntries, UInt(edgeIdWidth.W)))
+   val memoTarget = Reg(Vec(memoEntries, UInt(46.W)))
++  // A fill or promotion selects the slot holding the valid active target.
++  val activeTargetSlot = Reg(UInt(memoBits.W))
++  val edgeTarget = memoTarget(activeTargetSlot)
+   val pushSlot = scStackSp(memoBits - 1, 0)
+   val popSlot = pushSlot - 1.U
+   val slot = Mux(isCall, pushSlot, popSlot)
+@@ -1668,7 +1670,7 @@
+     when (fastTransfer && promote) {
+       edgeParent := memoParent(slot)
+       edgeChild := memoChild(slot)
+-      edgeTarget := memoTarget(slot)
++      activeTargetSlot := slot
+       edgeValid := true.B
+     }
+     when (slowTransfer && isCall) { edgeValid := false.B }
+@@ -1676,7 +1678,7 @@
+     when (csr.io.ssc_resume_application && edgeFill) {
+       edgeParent := csr.io.ssc_arg1_out
+       edgeChild := currSC
+-      edgeTarget := csr.io.ssc_arg0_out
++      activeTargetSlot := popSlot
+       edgeValid := csr.io.ssc_arg1_out =/= 0.U && currSC =/= 0.U
+       memoValid(popSlot) := csr.io.ssc_arg1_out =/= 0.U && currSC =/= 0.U
+       memoParent(popSlot) := csr.io.ssc_arg1_out

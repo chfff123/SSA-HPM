@@ -1,0 +1,30 @@
+{
+  "host": "chfff-virtual-machine",
+  "kernel": "6.8.0-136-generic",
+  "architecture": "x86_64",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900KF",
+  "visible_vcpus": 12,
+  "compiler": "riscv64-unknown-elf-gcc (gc891d8dc23e) 13.2.0",
+  "runtime_filesystem": "/dev/sda3 ext4",
+  "target_abi": {
+    "STACK_BYTES": 2048,
+    "DICT_BYTES": 4096,
+    "RECORD_BYTES": 128,
+    "RECORD_NUM": 1024
+  },
+  "target_ssa_capacity_bytes": 137216,
+  "source_repositories": [
+    {
+      "name": "embench",
+      "tree_root": "/home/chfff/ssa-hpm-rom-20261124.eSofah/chipyard/software/embench/embench-iot",
+      "head": "d9b30cdf805133bef9db5f7ecf84ae1ce8124291",
+      "requested": "/home/chfff/ssa-hpm-rom-20261124.eSofah/chipyard/software/embench/embench-iot"
+    },
+    {
+      "name": "canonical_chipyard",
+      "tree_root": "/home/chfff/chipyard",
+      "head": "ee46501fcbc2b8ee5fec738ff370e0b25f2b912c",
+      "requested": "/home/chfff/chipyard"
+    }
+  ]
+}

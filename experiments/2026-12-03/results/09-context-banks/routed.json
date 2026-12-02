@@ -1,0 +1,22 @@
+[
+  {
+    "variant": "inline",
+    "area_um2": 123344,
+    "setup_ns": 0.771681,
+    "hold_ns": 0.047916,
+    "drc": 0,
+    "netlist_sha256": "c065610edf85000cac2c9bedeb6507be62bef42fcfb164c86ca260564e0e1f2d",
+    "routed_sha256": "e884d2753da10ad23a1bfe9a431f4971b77dcbacfaf2c1f9e47fe6a24cf996bf",
+    "spef_gz_sha256": "edf828883c341d118d9c7a2ab1f717a01a328a0a2fb6b89fefc31dab30fa94f7"
+  },
+  {
+    "variant": "pointer",
+    "area_um2": 121214,
+    "setup_ns": 0.911977,
+    "hold_ns": 0.03685,
+    "drc": 0,
+    "netlist_sha256": "305bb03e028ff5c0f964adbc9b329d676d868a4edc4f0af1c29f3ed5b39f7bbc",
+    "routed_sha256": "31adb1dd753b2b9b5cea7eee3f8773039a2119082e772fb28402402860e5ff95",
+    "spef_gz_sha256": "8dbb7310a5b2b0b61cf58bccbc1e0a7b1c5d6150e825c9aa946e102948cd1264"
+  }
+]

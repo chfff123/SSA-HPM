@@ -1,5 +1,11 @@
 # SSA-HPM Reproduction Guide
 
+## Experiment artifacts (2026-12-03)
+
+The release collects 12 stages of the single-core RV64 Rocket evaluation, from the original counter dump to tagged SSA-HPM and the bt8r boundary-trace comparator. The catalogue links each stage to its measurements, source and replay instructions. The long-window study uses identical ELFs for stock Rocket, tagged SSA-HPM and bt8r on CRC32, SLRE and picojpeg.
+
+[实验目录与复现步骤 / Experiment catalogue](experiments/2026-12-03/README.md) · [Hardware sources](experiments/2026-12-03/hardware/) · [134 KiB long-window results](experiments/2026-12-03/long-window/REPORT.md) · [Release downloads](https://github.com/chfff123/SSA-HPM/releases/tag/experiments-2026-12-03) · [SHA-256 checksums](experiments/2026-12-03/SHA256SUMS)
+
 ## 1. Overview
 
 This repository provides the modified Chipyard folders and a minimal SSA-HPM test case for reproducing the SSA-HPM context dump and offline parsing workflow.

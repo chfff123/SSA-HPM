@@ -1,0 +1,10 @@
+{
+  "variant": "bt8r",
+  "area_um2": 96788,
+  "setup_ns": 1.067573,
+  "hold_ns": 0.068375,
+  "drc": 0,
+  "netlist_sha256": "5516a37359643ed7dee4e0653e540ee879326ad94f4b977ea3cb15d1ad3b9127",
+  "routed_sha256": "662e050cbd86360e819f36713c43abd1492baeeeedd686a36c954fd6cbc17de9",
+  "spef_gz_sha256": "ce8716258ffc9d8dfa47e6ed54014d9f9076e59ba06750a39b89ac63583fb3bb"
+}

@@ -1,0 +1,42 @@
+model,category,cells,area_um2,total_area_um2
+stock,combinational,37658,42544.04,62978.958
+stock,named memory arrays,1984,8971.648,62978.958
+stock,other or unnamed sequential,2535,11463.27,62978.958
+prior,combinational,53320,60699.072,93646.364
+prior,named memory arrays,2368,10708.096,93646.364
+prior,other or unnamed sequential,2827,12783.694,93646.364
+prior,other named monitor state,1100,4974.2,93646.364
+prior,edge cache and accumulators,223,1008.406,93646.364
+prior,delta CSRs,384,1736.448,93646.364
+prior,snapshot CSRs,384,1736.448,93646.364
+memo,combinational,55682,63279.006,97528.634
+memo,named memory arrays,2368,10708.096,97528.634
+memo,other or unnamed sequential,3104,14036.288,97528.634
+memo,other named monitor state,1100,4974.2,97528.634
+memo,edge cache and accumulators,223,1008.406,97528.634
+memo,named depth memo,11,49.742,97528.634
+memo,delta CSRs,384,1736.448,97528.634
+memo,snapshot CSRs,384,1736.448,97528.634
+fold,combinational,53613,61158.454,94110.268
+fold,named memory arrays,2368,10708.096,94110.268
+fold,other or unnamed sequential,2828,12788.216,94110.268
+fold,other named monitor state,1100,4974.2,94110.268
+fold,edge cache and accumulators,223,1008.406,94110.268
+fold,delta CSRs,384,1736.448,94110.268
+fold,snapshot CSRs,384,1736.448,94110.268
+serial,combinational,55252,63189.364,97466.124
+serial,named memory arrays,2368,10708.096,97466.124
+serial,other or unnamed sequential,3104,14036.288,97466.124
+serial,other named monitor state,1106,5001.332,97466.124
+serial,edge cache and accumulators,223,1008.406,97466.124
+serial,named depth memo,11,49.742,97466.124
+serial,delta CSRs,384,1736.448,97466.124
+serial,snapshot CSRs,384,1736.448,97466.124
+precise,combinational,54916,62478.346,96727.974
+precise,named memory arrays,2368,10708.096,96727.974
+precise,other or unnamed sequential,3104,14036.288,96727.974
+precise,other named monitor state,1100,4974.2,96727.974
+precise,edge cache and accumulators,223,1008.406,96727.974
+precise,named depth memo,11,49.742,96727.974
+precise,delta CSRs,384,1736.448,96727.974
+precise,snapshot CSRs,384,1736.448,96727.974

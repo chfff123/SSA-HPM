@@ -1,0 +1,33 @@
+{
+  "natural": 22,
+  "sweep": 48,
+  "directed": 6,
+  "fresh_trials": 137,
+  "complete_wire_trials": 69,
+  "complete_path_instances": 782,
+  "exact_fields": 4692,
+  "natural_fields": 1248,
+  "natural_paths": 208,
+  "ssa_cycle_ratio": 1.2705730237092083,
+  "trace_cycle_ratio": 1.0,
+  "trace_ssa_cycle_ratio": 0.7870464596207786,
+  "trace_unchanged": 22,
+  "trace_beats_ssa": 22,
+  "ssa_smaller": 9,
+  "trace_smaller": 13,
+  "aggregate_trace_bytes": 245206,
+  "aggregate_ssa_bytes": 14544,
+  "sweep_lossless": 24,
+  "sweep_no_drops": 24,
+  "lossy_degraded": 14,
+  "smallest_lossy_delivery": 0.06767283349561831,
+  "selection": {
+    "function": "core_bench_list",
+    "boundary": "core_bench_list",
+    "ssa": "core_bench_list"
+  },
+  "traffic_replays": 12,
+  "encoding_sensitivity": 9,
+  "isa_inputs": 23,
+  "isa_paths": 228
+}

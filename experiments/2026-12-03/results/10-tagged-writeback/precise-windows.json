@@ -1,0 +1,9 @@
+{
+  "paired_runs": 97,
+  "windows": 81,
+  "source_simulator_sha256": "13c2940e9754e6bc38975fdccea0825135495b682c8999c83aa135acc40dcae6",
+  "faster": 66,
+  "same": 15,
+  "slower": 0,
+  "regressions": []
+}

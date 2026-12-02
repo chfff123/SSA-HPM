@@ -1,0 +1,13 @@
+--- a/generators/rocket-chip/src/main/scala/rocket/RocketCore.scala
++++ b/generators/rocket-chip/src/main/scala/rocket/RocketCore.scala
+@@ -1639,8 +1639,8 @@
+   val memoCall = isCall && currSC === memoParent(slot) && CalleeAddr46 === memoTarget(slot) && scStackSp < FuncStackDepth.U
+   val memoReturn = isRet && currSC === memoChild(slot) && scStackSp > 1.U
+   val memoHit = memoValid(slot) && (memoCall || memoReturn)
+-  val promote = !activeHit && memoHit
+-  val fastTransfer = applicationBoundary && csr.io.ssc_fast_safe && csr.io.ssc_bank_available && (activeHit || memoHit)
++  val promote = !banksDirty && !activeHit && memoHit
++  val fastTransfer = applicationBoundary && csr.io.ssc_fast_safe && csr.io.ssc_bank_available && (activeHit || promote)
+   when (applicationBoundary && !csr.io.ssc_fast_safe && (activeHit || promote)) {
+     printf(p"[edge-age] ${Decimal(csr.io.time)}\n")
+   }

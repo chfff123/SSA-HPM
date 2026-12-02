@@ -1,0 +1,209 @@
+--- a/generators/chipyard/src/main/scala/SCCodeTable.scala
++++ b/generators/chipyard/src/main/scala/SCCodeTable.scala
+@@ -544,27 +544,17 @@
+   for (bank <- Seq(SSAHPMConsts.SC_CTRL_SPILL_PARENT, SSAHPMConsts.SC_CTRL_SPILL_CHILD)) {
+     spill.emit(encodeCsrwi(SSAHPMConsts.CSR_SSC_CTRL, bank))
+     spill.emit(encodeCsrr(regLookupId, SSAHPMConsts.CSR_EDGE_ID))
+-    spill.emit(encodeCsrr(regTarget, SSAHPMConsts.CSR_EDGE_PENDING))
+     val deferredOnly = s"deferred_$bank"
+     val complete = s"done_$bank"
++    // Zero is an empty bank. Each nonzero ID appears in at most one bank.
++    spill.emitBeqLabel(regLookupId, 0, complete)
++    emitHpeBaseFromId(spill, regWalker, regLookupId)
+     spill.emitBneLabel(regLookupId, regTmp1, deferredOnly)
+-    emitHpeBaseFromId(spill, regWalker, regLookupId)
+-    // A cleared pending bit guarantees all five deferred increments are zero.
+-    // Keep the six live CSR values independent, including CYCLE and TIME.
+-    val liveOnly = s"live_only_$bank"
+-    val markSettled = s"mark_settled_$bank"
+-    spill.emitBeqLabel(regTarget, 0, liveOnly)
+     spill.emitJalLabel("merge_live_deferred", regBucket)
+-    spill.emitJalLabel(markSettled)
+-    spill.label(liveOnly)
+-    emitAddAllDeltasToHpe(spill, scope = s"live_${bank}_")
+-    spill.label(markSettled)
+     // The positive record displacement also marks that the live interval was settled.
+     spill.emit(encodeSub(regBucket, regBase, regWalker))
+     spill.emitJalLabel(complete)
+     spill.label(deferredOnly)
+-    spill.emitBeqLabel(regTarget, 0, complete)
+-    emitHpeBaseFromId(spill, regWalker, regLookupId)
+     for ((source, _, offset) <- spillFields) {
+       if (offset != SSAHPMConsts.HPE_TIME_OFF) spill.emit(encodeCsrr(regTmp0, source))
+       val skip = s"zero_${bank}_$offset"
+@@ -577,6 +567,16 @@
+     }
+     spill.label(complete)
+   }
++  // A third context can cause this spill. Settle its live interval once and
++  // make the same fast lookup/return continuation available to it.
++  spill.emitBneLabel(regBucket, 0, "drained")
++  spill.emitBeqLabel(regTmp1, 0, "drained")
++  spill.emit(encodeSltiu(regTmp0, regTmp1, SSAHPMConsts.HPE_RECORD_NUM + 1))
++  spill.emitBeqLabel(regTmp0, 0, "drained")
++  emitHpeBaseFromId(spill, regWalker, regTmp1)
++  emitAddAllDeltasToHpe(spill, scope = "unbuffered_live_")
++  spill.emit(encodeSub(regBucket, regBase, regWalker))
++  spill.label("drained")
+   spill.emit(encodeCsrwi(SSAHPMConsts.CSR_SSC_CTRL, SSAHPMConsts.SC_CTRL_SPILL_DONE))
+   spill.emit(encodeCsrr(regTmp0, SSAHPMConsts.CSR_SSC_TYPE))
+   spill.emit(encodeAddi(regLookupId, 0, SSAHPMConsts.SC_TYPE_CALL))
+--- a/generators/rocket-chip/src/main/scala/rocket/CSR.scala
++++ b/generators/rocket-chip/src/main/scala/rocket/CSR.scala
+@@ -348,9 +348,9 @@
+   val ssc_resume_application = Input(Bool())
+   val ssc_fast_transfer = Input(Bool())
+   val ssc_fast_safe = Output(Bool())
++  val ssc_bank_available = Output(Bool())
++  val ssc_banks_dirty = Output(Bool())
+   val ssc_fast_call = Input(Bool())
+-  val ssc_edge_parent = Input(UInt(log2Ceil(SSAHPMConsts.HPE_RECORD_NUM + 1).W))
+-  val ssc_edge_child = Input(UInt(log2Ceil(SSAHPMConsts.HPE_RECORD_NUM + 1).W))
+   val ssc_memo_child = Input(UInt(log2Ceil(SSAHPMConsts.HPE_RECORD_NUM + 1).W))
+   val ssc_fast_dest = Input(UInt(log2Ceil(SSAHPMConsts.HPE_RECORD_NUM + 1).W))
+   val ssc_event_valid = Input(Bool())
+@@ -683,11 +683,20 @@
+   // to both independent 64-bit memory fields when the pair is drained.
+   val edgeBits = SSAHPMConsts.EDGE_ACCUMULATOR_BITS
+   require(edgeBits >= 3 && edgeBits <= xLen)
+-  val edgeParentSum = RegInit(VecInit(Seq.fill(5)(0.U(edgeBits.W))))
+-  val edgeChildSum = RegInit(VecInit(Seq.fill(5)(0.U(edgeBits.W))))
++  val bank0Sum = RegInit(VecInit(Seq.fill(5)(0.U(edgeBits.W))))
++  val bank1Sum = RegInit(VecInit(Seq.fill(5)(0.U(edgeBits.W))))
+   val spillChild = reg_ssc_ctrl === SSAHPMConsts.SC_CTRL_SPILL_CHILD.U
+-  val parentPending = RegInit(false.B)
+-  val childPending = RegInit(false.B)
++  val bankIdWidth = log2Ceil(SSAHPMConsts.HPE_RECORD_NUM + 1)
++  val bank0Id = RegInit(0.U(bankIdWidth.W))
++  val bank1Id = RegInit(0.U(bankIdWidth.W))
++  val sourceId = reg_ssc_cursc(bankIdWidth - 1, 0)
++  val hit0 = bank0Id === sourceId
++  val hit1 = bank1Id === sourceId
++  val useBank0 = hit0 || (bank0Id === 0.U && !hit1)
++  val validSource = reg_ssc_cursc =/= 0.U && reg_ssc_cursc <= SSAHPMConsts.HPE_RECORD_NUM.U
++  io.ssc_bank_available := validSource && (hit0 || hit1 || bank0Id === 0.U || bank1Id === 0.U)
++  io.ssc_banks_dirty := bank0Id.orR || bank1Id.orR
++  val spillId = Mux(spillChild, bank1Id, bank0Id)
+   // CALL and RET populate exactly one of these arguments.
+   val scResumeKey = reg_ssc_arg0 | reg_ssc_arg2
+   val scResumePC = Cat(scResumeKey(44,0), scResumeKey(45), 0.U(1.W))
+@@ -878,14 +887,14 @@
+     CSR.CSR_SSC_RESUME_PC -> scResumePC,
+     CSR.CSR_SSC_ARENA_TOP -> reg_ssc_arena_top,
+     CSR.CSR_SSC_STATUS -> reg_ssc_status,
+-    SSAHPMConsts.CSR_EDGE_ID -> Mux(spillChild, io.ssc_edge_child, io.ssc_edge_parent),
+-    SSAHPMConsts.CSR_EDGE_PENDING -> Mux(spillChild, childPending, parentPending),
++    SSAHPMConsts.CSR_EDGE_ID -> spillId,
++    SSAHPMConsts.CSR_EDGE_PENDING -> spillId.orR,
+     SSAHPMConsts.CSR_MEMO_CHILD -> io.ssc_memo_child,
+-    SSAHPMConsts.CSR_EDGE_CYCLE -> Mux(spillChild, edgeChildSum(0), edgeParentSum(0)),
+-    SSAHPMConsts.CSR_EDGE_INSTRET -> Mux(spillChild, edgeChildSum(1), edgeParentSum(1)),
+-    SSAHPMConsts.CSR_EDGE_DMISS -> Mux(spillChild, edgeChildSum(2), edgeParentSum(2)),
+-    SSAHPMConsts.CSR_EDGE_DBLOCKED -> Mux(spillChild, edgeChildSum(3), edgeParentSum(3)),
+-    SSAHPMConsts.CSR_EDGE_DTLB_MISS -> Mux(spillChild, edgeChildSum(4), edgeParentSum(4)),
++    SSAHPMConsts.CSR_EDGE_CYCLE -> Mux(spillChild, bank1Sum(0), bank0Sum(0)),
++    SSAHPMConsts.CSR_EDGE_INSTRET -> Mux(spillChild, bank1Sum(1), bank0Sum(1)),
++    SSAHPMConsts.CSR_EDGE_DMISS -> Mux(spillChild, bank1Sum(2), bank0Sum(2)),
++    SSAHPMConsts.CSR_EDGE_DBLOCKED -> Mux(spillChild, bank1Sum(3), bank0Sum(3)),
++    SSAHPMConsts.CSR_EDGE_DTLB_MISS -> Mux(spillChild, bank1Sum(4), bank0Sum(4)),
+ 
+     CSR.CSR_SSC_CUR_DMISS       -> io.ssc_cur_dmiss_in,
+     CSR.CSR_SSC_CUR_DBLOCKED    -> io.ssc_cur_dblocked_in,
+@@ -1917,29 +1926,31 @@
+     .elsewhen (io.ssc_resume_application) { edgeAge := 0.U }
+     .elsewhen (!edgeAge.andR) { edgeAge := edgeAge + 1.U }
+   io.ssc_fast_safe := edgeAge < (edgeAgeLimit - 1).U
+-  val sampledCall = RegNext(io.ssc_fast_call, false.B)
++  // Reserve the outgoing context on the retirement edge. Its counters settle
++  // one cycle later, after that instruction has updated the event sources.
++  val sampledBank0 = RegEnable(useBank0, false.B, io.ssc_fast_transfer)
+   val clearEdge = !reg_ssc_enable ||
+     (ssc_ctrl_fire && wdata === SSAHPMConsts.SC_CTRL_SPILL_DONE.U)
+   when (clearEdge) {
+-    parentPending := false.B
+-    childPending := false.B
+-  }.elsewhen (sampledFast) {
+-    when (sampledCall) { parentPending := true.B }
+-      .otherwise { childPending := true.B }
++    bank0Id := 0.U
++    bank1Id := 0.U
++  }.elsewhen (io.ssc_fast_transfer) {
++    when (useBank0) { bank0Id := sourceId }
++      .otherwise { bank1Id := sourceId }
+   }
+   val edgeField = Map(CSR.CSR_SSC_DELTA_CYCLE -> 0, CSR.CSR_SSC_DELTA_INSTRET -> 1,
+     CSR.CSR_SSC_DELTA_DMISS -> 2, CSR.CSR_SSC_DELTA_DBLOCKED -> 3, CSR.CSR_SSC_DELTA_DTLB_MISS -> 4)
+   for ((count, snapshot, delta, address, writeEnable, writeData) <- scWindowCounters) {
+     val difference = count - snapshot.value
+     edgeField.get(address).foreach { i =>
+-      val old = Mux(sampledCall, edgeParentSum(i), edgeChildSum(i))
++      val old = Mux(sampledBank0, bank0Sum(i), bank1Sum(i))
+       val sum = old + difference(edgeBits-1, 0)
+       when (clearEdge) {
+-        edgeParentSum(i) := 0.U
+-        edgeChildSum(i) := 0.U
++        bank0Sum(i) := 0.U
++        bank1Sum(i) := 0.U
+       }.elsewhen (sampledFast) {
+-        when (sampledCall) { edgeParentSum(i) := sum }
+-          .otherwise { edgeChildSum(i) := sum }
++        when (sampledBank0) { bank0Sum(i) := sum }
++          .otherwise { bank1Sum(i) := sum }
+       }
+     }
+     val softwareWrite = csr_wen && decoded_addr(address)
+--- a/generators/rocket-chip/src/main/scala/rocket/RocketCore.scala
++++ b/generators/rocket-chip/src/main/scala/rocket/RocketCore.scala
+@@ -1614,7 +1614,7 @@
+   val edgeParent = Reg(UInt(edgeIdWidth.W))
+   val edgeChild = Reg(UInt(edgeIdWidth.W))
+   val edgeFill = RegInit(false.B)
+-  val edgeDirty = RegInit(false.B)
++  val banksDirty = csr.io.ssc_banks_dirty
+   // A successful slow push is the last writer of this physical stack slot.
+   // Parent and child IDs each identify one immutable context in this session.
+   val memoEntries = SSAHPMConsts.DEPTH_MEMO_ENTRIES
+@@ -1639,17 +1639,12 @@
+   val memoCall = isCall && currSC === memoParent(slot) && CalleeAddr46 === memoTarget(slot) && scStackSp < FuncStackDepth.U
+   val memoReturn = isRet && currSC === memoChild(slot) && scStackSp > 1.U
+   val memoHit = memoValid(slot) && (memoCall || memoReturn)
+-  val promote = !edgeDirty && !activeHit && memoHit
+-  val fastTransfer = applicationBoundary && csr.io.ssc_fast_safe && (activeHit || promote)
++  val promote = !activeHit && memoHit
++  val fastTransfer = applicationBoundary && csr.io.ssc_fast_safe && csr.io.ssc_bank_available && (activeHit || memoHit)
+   when (applicationBoundary && !csr.io.ssc_fast_safe && (activeHit || promote)) {
+     printf(p"[edge-age] ${Decimal(csr.io.time)}\n")
+   }
+   val slowTransfer = applicationBoundary && !fastTransfer
+-  val spillDone = csr.io.ssc_ctrl_we &&
+-    csr.io.ssc_ctrl_wdata === SSAHPMConsts.SC_CTRL_SPILL_DONE.U
+-
+-  csr.io.ssc_edge_parent := edgeParent
+-  csr.io.ssc_edge_child := edgeChild
+   csr.io.ssc_fast_dest := Mux(isCall, Mux(promote, memoChild(slot), edgeChild),
+     Mux(promote, memoParent(slot), edgeParent))
+   csr.io.ssc_memo_child := RegEnable(Mux(memoValid(slot) && memoCall, memoChild(slot), 0.U), 0.U(edgeIdWidth.W), slowTransfer)
+@@ -1658,7 +1653,7 @@
+ 
+   when (slowTransfer) {
+     sc_take_pc_wb := true.B
+-    sc_wb_target_pc := Mux(edgeDirty,
++    sc_wb_target_pc := Mux(banksDirty,
+       (SSAHPMConsts.SC_CODE_TABLE_BASE + SSAHPMConsts.SC_FUNC_SPILL_OFF).U,
+       Mux(isCall, scCallEntry, scRetEntry))
+   }
+@@ -1687,13 +1682,11 @@
+       edgeFill := false.B
+     }
+   }
+-  when (!scEnabled || spillDone) { edgeDirty := false.B }
+-    .elsewhen (fastTransfer) { edgeDirty := true.B }
+   when (fastTransfer) {
+     printf(p"[edge-fast] ${Decimal(csr.io.time)} ${Decimal(isCall)}\n")
+   }
+   when (fastTransfer && promote) { printf(p"[memo-promote] ${Decimal(csr.io.time)}\n") }
+-  when (slowTransfer && edgeDirty) {
++  when (slowTransfer && banksDirty) {
+     printf(p"[edge-spill] ${Decimal(csr.io.time)}\n")
+   }
+ // ===================== SSA-HPM: SCStack software-owned view end =============================

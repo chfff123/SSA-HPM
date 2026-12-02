@@ -1,0 +1,855 @@
+{
+  "simulator_sha256": "f813b5158824f2b89aac5d6dd4236dcfe6f744b54c6af4350c32a2e5e444f97d",
+  "inputs": 97,
+  "rows": [
+    {
+      "name": "inline-finaltest",
+      "elf_sha256": "36170f52964bf258c4cd53ff7a785129a2139fbbb107ad967e99c70c98a492fe",
+      "seed": 1,
+      "products": {
+        "ssa_hpm_context.bin": "393a5959cf5065276fbe58d5ccbd6b6d0038ceb7e0ff838f1d09f3dc5a9ab33a"
+      },
+      "trace_sha256": "1342ab01dd17d2a6066988ce70f1f0e8a44004f07ba0c7c785271cb236c024a5"
+    },
+    {
+      "name": "inline-natural-primecount",
+      "elf_sha256": "5e6eb03f1b216c54837700835fab6ee78d24f2057d5d69d061f42bbb9160463b",
+      "seed": 1,
+      "products": {
+        "profile.bin": "7de2812e0aa3594534cb04a6777e80220b938039617a3bb47f3d3ecd4da06f07"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-wikisort",
+      "elf_sha256": "add200da309b30baef73eba700c9e2c6564413df09fbf7a55dc7d4c1aa374114",
+      "seed": 1,
+      "products": {
+        "profile.bin": "47216aaf62d384236cbefbf543dc2e33917a00dad39c42ce41416187ab379bc3"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-compressed-picojpeg",
+      "elf_sha256": "d71083b277b776ddd64952bdea4ae8d5858bd5cb02ba38a74beb7208b799c5bd",
+      "seed": 1,
+      "products": {
+        "profile.bin": "2542597f4bf255c4e8eae74fef1312bdc2506a14e5cc1741595c005e971000f6"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "fs-append-inline",
+      "elf_sha256": "28ab78e56c47e8d00df0a07014e38180ba0af62c622b91d4617c6d3858c25b1d",
+      "seed": 1,
+      "products": {
+        "profile.bin": "c750a9d7f904f489954cd08fc617f310345cfc31cca000ba3b6c40c16a6628ac"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-picojpeg",
+      "elf_sha256": "9e36267fb0589bc72651a29f41bc3d5c475f3f9e8b0e8654a5a0d399eae5292b",
+      "seed": 1,
+      "products": {
+        "profile.bin": "06d2cccdbf501697fa74de7aa74309cb74fc7eeeff95a8f6c6e4e74ecc7ca8a4"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-test-session",
+      "elf_sha256": "73cd1e225fd758b8e543c18910782afd8ec2afe49d91e829ad6913f8b2346c76",
+      "seed": 1,
+      "products": {},
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-qrduino",
+      "elf_sha256": "e44036072082085d21b8e7323003823039972dddbec6cc3f73e67a280238e302",
+      "seed": 1,
+      "products": {
+        "profile.bin": "9b34d96515bb2566dc02dc6c5a28c5ab1ec3ea7a5312e78dabc3f4b300806475"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "observe-picojpeg-inline-1",
+      "elf_sha256": "9e36267fb0589bc72651a29f41bc3d5c475f3f9e8b0e8654a5a0d399eae5292b",
+      "seed": 1,
+      "products": {
+        "profile.bin": "06d2cccdbf501697fa74de7aa74309cb74fc7eeeff95a8f6c6e4e74ecc7ca8a4"
+      },
+      "trace_sha256": "275119efb3ff4b6d758a7e6499b5c62e54cf77b6a04433ef44bcd3a8d0ed01a2"
+    },
+    {
+      "name": "fs-rename-inline",
+      "elf_sha256": "83e11ba8a94f9ce765df2219ab7a455ae640c72ac23b6b4f2a54f3705139e034",
+      "seed": 1,
+      "products": {
+        "profile.bin": "b41f45333f9aae0739e4149730bdadd312b5a85599d634c0ea90cca89730ede8"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-optimization-jpeg",
+      "elf_sha256": "6118a8aa6b4337a47aeba7aa05756e7ade0fd0050c7ca6d035f4584bd88bf162",
+      "seed": 1,
+      "products": {
+        "application.bin": "4de800dbe9528df35ce0b1bebb44245af2dce98cd3aa84460dd611388a1277f1"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-off-wikisort",
+      "elf_sha256": "0bd3399f58753094c25ba6e13162c8a148ad5ee4e71d07715d1a9637f5fd03b9",
+      "seed": 1,
+      "products": {
+        "profile.bin": "6898a5ad14f11d137c154cffe961eadcae801f8f6205a45aef6066af761c7830"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "codec-firmware-inline",
+      "elf_sha256": "dcd7bc28e023072c0ffb2a5bf0660c8ef83ceefa270fea465954a2942a8eff0c",
+      "seed": 1,
+      "products": {
+        "profile.bin": "f44489d762866fb885412b15a5116f0c86cbe8f043efd942b2bff9f7d08cfd0e"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-sw-sglib-combined",
+      "elf_sha256": "20674cb0aea3bd693880caff0f1e9b293887420f403fff3cd9980765586c5db4",
+      "seed": 1,
+      "products": {
+        "profile.bin": "5e621d4b526a51d6a5b3f724f9b9fa49a3d6857081e46ba46567ccf79aae2444"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-matched-sglib-combined",
+      "elf_sha256": "1fa0d6cb059effd49f8d7775271eda23f07cbf08d7fbbe1f2963980f09a38052",
+      "seed": 1,
+      "products": {
+        "profile.bin": "0425facbae6a7e772f195d1ee61d482b9c4313f861b19edacc9bf79521b5a946"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-sglib-combined",
+      "elf_sha256": "5c569fb3e61f8c85965a66db741e55847fd70d529745ff28516a8252cc0f8260",
+      "seed": 1,
+      "products": {
+        "profile.bin": "8e748c588bbb4f2eee15be3a70152c603c07d5b271df8336ebeb74f4c81094ae"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "fs-read-inline",
+      "elf_sha256": "59ff494d1a22d1efdc6ef33b15efeb3ea63845b1dd8d9cb7172f412145e739f8",
+      "seed": 1,
+      "products": {
+        "profile.bin": "9608e98ccfb818bdb630c8d0f71720035f2c94d718df45fcd8581fb0ecc0a4d6"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-optimization-jpeg-inline",
+      "elf_sha256": "ac5ab68279fd6698215d901cdd02e3b13e51482f9557cd2b04cd11fe05bdb8bd",
+      "seed": 1,
+      "products": {
+        "application.bin": "037b04aee02fe9146eb579b3c3e07f7d0f393b3cf6ef044811eb4f9bd8909e75"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "codec-fixed-inline",
+      "elf_sha256": "cf8cd8a15f44e8338e5eba26b52d8f3223722903b90491490d38279098eb6f23",
+      "seed": 1,
+      "products": {
+        "profile.bin": "3b7b51c56a0ac71ee0de7264c92be6f345f26a9e1e3e9d16295313b759f051c4"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "codec-dynamic-inline",
+      "elf_sha256": "05105bde1242f9d896a228a737ab2090d2b9373f6924c86208ed42c55633a216",
+      "seed": 1,
+      "products": {
+        "profile.bin": "07e7a39218a336740155abace1bb6f6c6fd2cc0084c0b742087a89bc20930ff7"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-off-picojpeg",
+      "elf_sha256": "3bba74290dd23ba11fe56c015eb4cd78fc28cf77adf97ae9a77d219d70a1536e",
+      "seed": 1,
+      "products": {
+        "profile.bin": "d03d65e5ad83960e1e664a205b09c8490671ce398bc5353cfcdd183ece9f77a7"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-sw-library-sglib-combined",
+      "elf_sha256": "95bb68f595f7f64965977889915b23f4ad85b4ef23af309148117c1cc56e9611",
+      "seed": 1,
+      "products": {
+        "profile.bin": "55032e69ebf2be0d6b0720472745a232266be172235659f0c997ea58c754753f"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "fs-list-inline",
+      "elf_sha256": "70a0efbe187d032c26026adb0d28dcb7656a5a12ad8f0d5360614ff8d6d286f1",
+      "seed": 1,
+      "products": {
+        "profile.bin": "61f936b53c6292209aa0890f48ecd93d9246593801ae0726b05a98b91f509779"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "stress-inline",
+      "elf_sha256": "847151d0b986bd8d8d280cf86911fafa9e11cf6e677c04aae9ee75665c67e799",
+      "seed": 1,
+      "products": {
+        "profile.bin": "387624cb8f6dacc836e678a9b19e129d01a62fe9bab9e8e8ee5d2c01e6ef9e79"
+      },
+      "trace_sha256": "e7b58adf80ff5b9faf5f03f42b4ff95d51e711296de4c0ecc3cc5c9bcf3b529f"
+    },
+    {
+      "name": "inline-sw-slre",
+      "elf_sha256": "3057ca11b92900664c41ef821cdcf869d26446acc2535406c2c14e6e7822b66f",
+      "seed": 1,
+      "products": {
+        "profile.bin": "4ec01e199421787acd2e172e50772acaa6b22e8297ea87a260383b238745ed28"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-compressed-cubic",
+      "elf_sha256": "f2316905718de3ffbccf2bbdcd30ab6edf153651182f22fdbbe7d66ad399cc3c",
+      "seed": 1,
+      "products": {
+        "profile.bin": "af02b0609a1b86c00455eabccbc05debc585cbdd939ffd415d15adead660c0c9"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-matched-slre",
+      "elf_sha256": "df28d9d698b41b84ce56c17b90eacade445b2a965a6ece5d5b40da62a46f75d8",
+      "seed": 1,
+      "products": {
+        "profile.bin": "0ece6bad8800c304ecb2970d8e1a3eeae180bfe9d9fd13cec402db48fba1d92a"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-tarfind",
+      "elf_sha256": "95c779b5f36ce3c8b811a4636698c489465b7ce261cc267753d5180a7e455774",
+      "seed": 1,
+      "products": {
+        "profile.bin": "062843f9db183cf08a260d7f1108b674a1ba84547bba41597c3d5b426cce6d39"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-nettle-aes",
+      "elf_sha256": "370a14e95daad53faba96f11c79ead429301ab4cae71c887f946e952e3362b52",
+      "seed": 1,
+      "products": {
+        "profile.bin": "35547aa567d5f2473a38352afc0273c60a9e6a4c7c5b841184151018cf2eaa0a"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-test-records_1024",
+      "elf_sha256": "e230816934c776bea4747dfdd60a5d9e369eec159933f582e7eac45a17c9676d",
+      "seed": 1,
+      "products": {},
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-cubic",
+      "elf_sha256": "cb0e41749d799dc80f517f6f84e6bf2886e900925ce87d7c5b96e743236b1fe5",
+      "seed": 1,
+      "products": {
+        "profile.bin": "b232700c3d2e485cba272c67938efa2ace68433b33c4167a00d52d8edf4137d6"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-sw-tarfind",
+      "elf_sha256": "ec6c06492c679ab1922a40234b0746ec2ef3fc2c6c5554d200f6fca6fa97941a",
+      "seed": 1,
+      "products": {
+        "profile.bin": "69fdd9e9a0e7435d7e0c4ab60f203ae7da5353ac0d0085828b4abf8e1142f0a9"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-test-records_1025",
+      "elf_sha256": "211c073a7201d1f301c8016bc5100bf4346cf5a4edcb0dd9f9821f76a131e4f2",
+      "seed": 1,
+      "products": {},
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-sw-crc32",
+      "elf_sha256": "054da229ec3482a73ddcaa62ebc6d8eab08cacc9b1c76b375971627b87c2d650",
+      "seed": 1,
+      "products": {
+        "profile.bin": "e92ba237c5b0788cb0ed5bcfeedf7007b935600c6139d1e7344ad224004dba2f"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-matmult-int",
+      "elf_sha256": "2e03efea2f42a6ea5faecbc9c592b9307604591480849eca246e6db9e5c3fda1",
+      "seed": 1,
+      "products": {
+        "profile.bin": "e8d1706b89aee9e044bbba32edfbb422e2909b61c8e239c0fd8719f230626b65"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-matched-matmult-int",
+      "elf_sha256": "f2c31e1d8356d6938e0dcd207cdccb896e9df1dfba6406709b6decd3dcf59869",
+      "seed": 1,
+      "products": {
+        "profile.bin": "6245c2de627f2e6a313d73837735c78d5b68d0408c49a5fd41980c198cb17623"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-sw-matmult-int",
+      "elf_sha256": "c79d6e4f0c9712f259146896e0e3ae7ab0e6e89b2ec61f5d8384ee6eb55ba227",
+      "seed": 1,
+      "products": {
+        "profile.bin": "3268de022a40c9c02489659370199189efc7ea835db55ad1fbf4c39e61910d6e"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-compressed-matmult-int",
+      "elf_sha256": "9d569a7f4875d3f69eba4e9ee1567ca363ace4ad72b1ce1a6177dc73a5b34875",
+      "seed": 1,
+      "products": {
+        "profile.bin": "caf4dceb7eb5e52663cec216f5d1588d14b6300bc48f94493102c0e02b16c014"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-huffbench",
+      "elf_sha256": "e75a1a770d3c88a2188bf0d567dfd516c7a8e64bedc0b19acd71bd8723714c9f",
+      "seed": 1,
+      "products": {
+        "profile.bin": "23699c8a5bdfd1c58c3d4eb7218c7f7bc7787fdf8a99ca7d4046675233916653"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-st",
+      "elf_sha256": "9987f623cb83c15fe6044b5bedefd0ad7fcd3e2ac0deacc6ff688d35da15f762",
+      "seed": 1,
+      "products": {
+        "profile.bin": "fb65c47e641c2d9d8dcc8a2ffd2540175ea642bcf3f7cc3fe61d9039d7a92819"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-off-matmult-int",
+      "elf_sha256": "37b506528c560baa4b1b09e38fa4832163d4630754e6e7a882731848ac4a18d4",
+      "seed": 1,
+      "products": {
+        "profile.bin": "ddb3fa5fd112589630c039af88ae3882caf0ef4ab7d3ff221d3c71dc928df85c"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "seed7-inline-natural-slre",
+      "elf_sha256": "e6e337c46385519f311f1a8aca4a867fd3a0c72dfb331d00b3c55962b5b6d8c5",
+      "seed": 7,
+      "products": {
+        "profile.bin": "a892e7487bae30c8088ef74e63b6d071ef05d0d2b53d78158d904ccedddd9b52"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-statemate",
+      "elf_sha256": "ed686d948620046ad2cf2f247b664851bf7fbf9974aa48cd330db31495f89e61",
+      "seed": 1,
+      "products": {
+        "profile.bin": "5d02d0eca45cfa24fd719063dde939dfe2353eff6493398c4a5c8c7141a2a138"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "observe-slre-inline-1",
+      "elf_sha256": "e6e337c46385519f311f1a8aca4a867fd3a0c72dfb331d00b3c55962b5b6d8c5",
+      "seed": 1,
+      "products": {
+        "profile.bin": "a892e7487bae30c8088ef74e63b6d071ef05d0d2b53d78158d904ccedddd9b52"
+      },
+      "trace_sha256": "24c119f4acb1de58b8235e27131c8c0737056ad27655c95448b5348707b6502b"
+    },
+    {
+      "name": "inline-matched-edn",
+      "elf_sha256": "cb910ca41a4a23e4dd499d335e69fef03b6b87ea9a18ddf25d87027cbc803022",
+      "seed": 1,
+      "products": {
+        "profile.bin": "78bb706607db1cfe7a75e53c16e89f5e3b5118f4236a3ae834bff7d14e5240d5"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-sw-edn",
+      "elf_sha256": "3e13f4354bcba61cb3c0f4f01d589b9292f083995cd5c7539d3b51c986518feb",
+      "seed": 1,
+      "products": {
+        "profile.bin": "76096c3565700a896c912832212bb40c453fa28a79b7ef0fbe1e167570285cd9"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "seed31-inline-natural-slre",
+      "elf_sha256": "e6e337c46385519f311f1a8aca4a867fd3a0c72dfb331d00b3c55962b5b6d8c5",
+      "seed": 31,
+      "products": {
+        "profile.bin": "a892e7487bae30c8088ef74e63b6d071ef05d0d2b53d78158d904ccedddd9b52"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "depth-alias-inline",
+      "elf_sha256": "74b4baac0c0d7aaeac5dc91a1d793c2d84c45676397283d69c85998993fa21c2",
+      "seed": 1,
+      "products": {
+        "profile.bin": "54c6590de5e04f27cf5992f0259286989db4f8256a300b9825a761a6bbad426b"
+      },
+      "trace_sha256": "f4a645873eeb65f69111a86bb45d88ae7895d2f1b772c2b9800f5f76ed8d8360"
+    },
+    {
+      "name": "codec-stored-inline",
+      "elf_sha256": "3e2f51620e88260f2ac9225fa71280ed3c91115ce110d3d1b6966eda119dbfc5",
+      "seed": 1,
+      "products": {
+        "profile.bin": "6c9f5e40551e1024ed10479cf1919640665b90ba1ea2aea26dad24981488c778"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-matched-tarfind",
+      "elf_sha256": "d0233760a422e5ac867f3565b3e08370de6b81bf97c06d0f33cab6ce35168144",
+      "seed": 1,
+      "products": {
+        "profile.bin": "f065ea43b1416c422a44b94e006951aa1e8477ca8b2fe752b7ef43ebbadb5bec"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-nettle-sha256",
+      "elf_sha256": "78744ff6a74f7400f7ff41e881a3a72178378a6e217acfd9656c4b26f889b063",
+      "seed": 1,
+      "products": {
+        "profile.bin": "dce7ef1458b7e9e8858a98de508efeaee885dd714f80c111be5cc2ed3d101be0"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-nsichneu",
+      "elf_sha256": "f7ea94360073cc2b3a9394298aa6a5b85edd34ba7d9026a89a9655f4313078ea",
+      "seed": 1,
+      "products": {
+        "profile.bin": "daecbcb9df1a462f925f55da63f8df37c3b77de9f6e594f123be0f129a312779"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-sw-minver",
+      "elf_sha256": "44c22bfda2ea0684420845023f9e4ad26ff804e558ebf30f5c806f429870b842",
+      "seed": 1,
+      "products": {
+        "profile.bin": "102c9b2d18f0470761f44f57149373e4f72f05fff4b557221041ccc32284ab44"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-md5sum",
+      "elf_sha256": "5c13996fd0dfdb77ee3eaf28e90198d2e3b3c0f85b4edb57e7719da468f6658f",
+      "seed": 1,
+      "products": {
+        "profile.bin": "5c43cbe4ecee63fa8f81f0684abf14ae263e4c99b219ed9f5b55dd916c2f5418"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-edn",
+      "elf_sha256": "1db056c25bd8503673fa0c223669b495591bceb260695295b12c21105b4d3516",
+      "seed": 1,
+      "products": {
+        "profile.bin": "9e50ab4ebc7fd902116b9898e1b23fef7ef2ec73f45317c4e5e8caaf97c79f2d"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-optimization-matrix",
+      "elf_sha256": "d35d1b263b38a94eb764244622a87a822bf9bb28d16231066b16b6e7b23879da",
+      "seed": 1,
+      "products": {
+        "application.bin": "b0bac9bf3fb55874010d08013ab40036fc0d9b90c036661dc220f3bb7c67cddc"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-matched-nettle-sha256",
+      "elf_sha256": "8c4a4b0e30ec2c765c4a924b4db0b369899d290f453491d861fd9ed913b02e7a",
+      "seed": 1,
+      "products": {
+        "profile.bin": "61074c92ad27953db1a783d81f49ba779a0ef3a61c03758ed997c7eaf0a632e8"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-ud",
+      "elf_sha256": "f3da7993c24e3958027537fb33576e60f819d7d474f9057d7d9baf5d96a28748",
+      "seed": 1,
+      "products": {
+        "profile.bin": "54264f18725db15569a1608a6263bea97d6f34b170dea67a5335cbfd246dbc68"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-optimization-matrix-blocked",
+      "elf_sha256": "7f9288c0d25416cec3aa0a64bd1d9862167780709bea41eb43f7b3581b7ea6b1",
+      "seed": 1,
+      "products": {
+        "application.bin": "4cf88fb006cde545bcd981a83ec4e645392d1419a01838f5f72263e43ad4fc8b"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "seed31-inline-natural-crc32",
+      "elf_sha256": "39480edd728dc5aedb3daca091dc629f4380ffb7749f3c9389b299ddd4b26178",
+      "seed": 31,
+      "products": {
+        "profile.bin": "aafaa036e0a2f138186fd3f8eb1e3b91006a1898d030eadbb9ec909309fa6638"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-nbody",
+      "elf_sha256": "58f02056f66f6833193930cb0e2aa2bffe82987c149ff6577567127d8cac1b1a",
+      "seed": 1,
+      "products": {
+        "profile.bin": "f540ea2290278a7816856df2fbd86e2804ef0f938233315169b1819e96a5b2ba"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-sw-library-nettle-sha256",
+      "elf_sha256": "8575ffc413c68b4d085a156cf1fbd68209408b64c557bf1adbacbf166c107a3e",
+      "seed": 1,
+      "products": {
+        "profile.bin": "f04d5707da4c9ab4419fff5a63eb18ec06b57724d465dcc33db403ec85b4c411"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-off-crc32",
+      "elf_sha256": "35b5ab16cfaabf2cd8fa5994302b5dc1dfd0c135467b4ffa1ed2381ce66c8b81",
+      "seed": 1,
+      "products": {
+        "profile.bin": "ef5cb2d859aac6525848d1172fe6cc223dd481b13785406e7d743d7c53ed67ab"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-sw-nettle-sha256",
+      "elf_sha256": "d624c4ecda59fb81b3bfc5d6d6ecd06c66e908a5c2e602b39555aef8ad71ab19",
+      "seed": 1,
+      "products": {
+        "profile.bin": "ad77a18082c9e847834e52ebbc62759ce3f464e2fdb94cd26c42ce21d14af170"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "seed7-inline-natural-crc32",
+      "elf_sha256": "39480edd728dc5aedb3daca091dc629f4380ffb7749f3c9389b299ddd4b26178",
+      "seed": 7,
+      "products": {
+        "profile.bin": "aafaa036e0a2f138186fd3f8eb1e3b91006a1898d030eadbb9ec909309fa6638"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "trap-c-ebreak-inline",
+      "elf_sha256": "14111c2f55e8b66854002cdca2e5c393a96c9b890c606ae8e7ea3bfb334a8326",
+      "seed": 1,
+      "products": {
+        "profile.bin": "7110b2b9b447678f0e2f0c8d05121c44444e1f512270fb55de370623a7c02d6e"
+      },
+      "trace_sha256": "b11eb7cb040adf80361b58e2260d5ed0436070864902601ba1d26e27e3ff6b67"
+    },
+    {
+      "name": "inline-test-depth_257",
+      "elf_sha256": "958f9cbb34fb46ceb15439c71ab0fddf6df55a610f1bba65747f7143a1e58fb7",
+      "seed": 1,
+      "products": {},
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-slre",
+      "elf_sha256": "e6e337c46385519f311f1a8aca4a867fd3a0c72dfb331d00b3c55962b5b6d8c5",
+      "seed": 1,
+      "products": {
+        "profile.bin": "a892e7487bae30c8088ef74e63b6d071ef05d0d2b53d78158d904ccedddd9b52"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-compressed-nettle-sha256",
+      "elf_sha256": "cf2497ec8b1b8ed0a36b44954dd013537a9cea90149bbbde0ec6963dd26a19d9",
+      "seed": 1,
+      "products": {
+        "profile.bin": "1375b0ee8fcbc76cbe47c0f8a332381779385752598b172af361b799f86187d8"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-tlb_probe",
+      "elf_sha256": "d0d1209c00ebf8ba7f8b3a2db1e61adee2960d1aa4cc1df6a1051dc30128db06",
+      "seed": 1,
+      "products": {
+        "probe.bin": "7ccf794bea5aac22d69a3c7fe36bf78bcffdeaccffb9464d26848ebcd76ced9f"
+      },
+      "trace_sha256": "d000e731ea3144cceeec7eb3d034cc55a5cc97d11d997452235e6644e08160fd"
+    },
+    {
+      "name": "inline-sw-statemate",
+      "elf_sha256": "5b120de403e88ecbb5f462428c6e1b7e36b59663d6888a99fa113f5a572a22e3",
+      "seed": 1,
+      "products": {
+        "profile.bin": "99a1d993162e78b4b1404732f7e9a9f3f142a0c33319639ca58d113ac539fa2b"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-matched-statemate",
+      "elf_sha256": "eb4a1f8d7be3fb8c4d49122ac3561b444413b8de68de1bb36ff32af8a91e9822",
+      "seed": 1,
+      "products": {
+        "profile.bin": "79c5afc30e962549b7e6b6a867b03fc55f79ae08e2a837ae7dba2fb0acf8c59d"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-test-depth_256",
+      "elf_sha256": "17c2aa8181be82c727963e5b964b153cd9f0b8e8212960559c48c70aa2606fb4",
+      "seed": 1,
+      "products": {},
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-minver",
+      "elf_sha256": "bb2b42e3f32743f46086993096aed2fee8212335483e4bb73fd754d332a1fe2b",
+      "seed": 1,
+      "products": {
+        "profile.bin": "488e1cb7a17bb7f0026c0f43e3a912e944dab23a897683fe39fe4d0ba33eee3c"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "observe-crc32-inline-1",
+      "elf_sha256": "39480edd728dc5aedb3daca091dc629f4380ffb7749f3c9389b299ddd4b26178",
+      "seed": 1,
+      "products": {
+        "profile.bin": "aafaa036e0a2f138186fd3f8eb1e3b91006a1898d030eadbb9ec909309fa6638"
+      },
+      "trace_sha256": "8f26eaaa0fa4c5e7411a7e86ae49cddaa86fb7b9b6364c7d5f847aecc77f1d97"
+    },
+    {
+      "name": "trap-ecall-inline",
+      "elf_sha256": "a2aa862acadf314fdfbbbab651c608a04ae5322ed5176970d4995c1edc2231c9",
+      "seed": 1,
+      "products": {
+        "profile.bin": "1cde43ea664b31557819a1badf66688a6c5bc56616354753137b19aff112b085"
+      },
+      "trace_sha256": "b3e6e4e90867d7ccab534757571a91038f9fd89848621baacd8e2a65b8b02f98"
+    },
+    {
+      "name": "trap-msip-inline",
+      "elf_sha256": "474c22e04e1298669167ff0a65062a731eb8d7e901d178a863f4c921ca621004",
+      "seed": 1,
+      "products": {
+        "profile.bin": "eb6712edf17ce7382c5b3414ebe793059b956baa0c08029459159c09768ae8be"
+      },
+      "trace_sha256": "d809c5856c81e7983e8e81550135502e2b2f662d990361d8d9e1f13afe6ca04b"
+    },
+    {
+      "name": "trap-ebreak-inline",
+      "elf_sha256": "31b11ad28e4db6001d82bec69e49eb53b24737c2670b99a805259d126ee53d41",
+      "seed": 1,
+      "products": {
+        "profile.bin": "4acf991747c04c9b641be81f7ddc59dd91a11ea74d133c4f7d7d84345d957035"
+      },
+      "trace_sha256": "54411f1fa28ede25be19f2f2d83bcba094cdb1894da49533e6ef26875661f55c"
+    },
+    {
+      "name": "inline-matched-minver",
+      "elf_sha256": "fac7ad2ac0ea2b7251da0894a3fa11cc8d8891c55f0dd74a6cb993bd00e6ccb7",
+      "seed": 1,
+      "products": {
+        "profile.bin": "5c8e9d30d36d8ee221c8937c2fc6a3a167471c1006102de0258479b419768834"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "trap-none-inline",
+      "elf_sha256": "93bf9a15b030b3127b47001df06317bb5ae1e929fe9678144934016054274e27",
+      "seed": 1,
+      "products": {
+        "profile.bin": "68c7ae2da994abb22ed6cff2ff175ece692af9f1ac417d1265a9a1948ef9da6f"
+      },
+      "trace_sha256": "8f79c8b32dd56cb858110342b2adf3a81a592dc3226277038fe08e6e09922e12"
+    },
+    {
+      "name": "inline-matched-crc32",
+      "elf_sha256": "35ff3782d83344d33d1f554b106d71e4c5ede552b0f20c1915ac053f473ea870",
+      "seed": 1,
+      "products": {
+        "profile.bin": "8a2cd0c3cc65b0e27885fae52bfdb970243b6af918cd708f4a631e2fb33674d0"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-crc32",
+      "elf_sha256": "39480edd728dc5aedb3daca091dc629f4380ffb7749f3c9389b299ddd4b26178",
+      "seed": 1,
+      "products": {
+        "profile.bin": "aafaa036e0a2f138186fd3f8eb1e3b91006a1898d030eadbb9ec909309fa6638"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-compressed-crc32",
+      "elf_sha256": "88a83b1b909c3ec7673a24e5ec2becf49615bf3b86a7ac701d88d76ecbd36c43",
+      "seed": 1,
+      "products": {
+        "profile.bin": "9f5fed744f9558d72004491fe616f45d9296afd7f3dc7479a5c07cb7d97f9226"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-natural-aha-mont64",
+      "elf_sha256": "5d8cedf64f38b53706b8f0d94751f0240d2ce4392994936723d851d9d758e8ee",
+      "seed": 1,
+      "products": {
+        "profile.bin": "ed6fd71f5f2365013dca972e6dbf35819cd1e128774b723bab2e91dacbd6071d"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-sparse_probe",
+      "elf_sha256": "24e693b8ab82414faf4189103e6b17d821f6a8a04464be7271a5b84160aba506",
+      "seed": 1,
+      "products": {
+        "probe.bin": "4cec685acf1113b7bf972123459df5b896fbff6bbe9a799f6d542429da890b04"
+      },
+      "trace_sha256": "d63b76814575962cadd647f1322d37fe066607a64ccaff6017703960027bd5b6"
+    },
+    {
+      "name": "inline-micro-1-128",
+      "elf_sha256": "3ac1daf7f97c3ff7aecb19e9fdc868320b919609860e2c8a5457b18c492c70d0",
+      "seed": 1,
+      "products": {
+        "roi.bin": "25f239000e8cc0c5969d9a2c138af626bec5404633634251ebef87cffb7fff14"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-micro-32-128",
+      "elf_sha256": "d71ab9b0f8f49e72a727dbcc3c8fff03bec49c98f7cc8182391eec7e09813f84",
+      "seed": 1,
+      "products": {
+        "roi.bin": "19dce44487eca7087b392c2e3d679e0cb38d1c84024449075204bcd2f1206a16"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-micro-1-1",
+      "elf_sha256": "7644d1052813cd612f0c6a491e9de3fa9d16ef0730afad66ce9d963417b218a2",
+      "seed": 1,
+      "products": {
+        "roi.bin": "dac7a10d5461a8cadc5e0358b240274a9e66b14ffed398b2a49d70d358da91c2"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-micro-32-1",
+      "elf_sha256": "0e0dcd75a152b98422c799f0c526249c0d3f9e667d5d06c38550515d4b1840a4",
+      "seed": 1,
+      "products": {
+        "roi.bin": "9a051f007523412888ede362a4e36b98387f9585432226683bc05a06235e4a2d"
+      },
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-test-chain_9",
+      "elf_sha256": "90f3753ae2ce13f6458c9e8f582039906527142d9a4450f17c668340148b8138",
+      "seed": 1,
+      "products": {},
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-test-chain_8",
+      "elf_sha256": "fdd13fbefec40c748c92de9dd9f7b7960b5e26fe1dbe6cbdc095a74f34313d08",
+      "seed": 1,
+      "products": {},
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-test-late_writeback",
+      "elf_sha256": "025addb7a4d83d230aa13a92662e4ace8456b032dc27a91ee618f9a81d75c33d",
+      "seed": 1,
+      "products": {},
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-test-scratch",
+      "elf_sha256": "87ce759a8bce440fa96805b3bb4450c524c88c2c30b3bdbbfafdabc58a2b7875",
+      "seed": 1,
+      "products": {},
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-test-bad_link",
+      "elf_sha256": "54a31d20df3420234d4d59a232fe738e188ca67272865f6b9282eae1776b63f6",
+      "seed": 1,
+      "products": {},
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-test-halfword",
+      "elf_sha256": "13c92a8b761eb20e5fd37633d81d1f0ff7a313dbe15cd1b2dc332e9ad7f6a471",
+      "seed": 1,
+      "products": {},
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-test-arena_stack",
+      "elf_sha256": "b2c8bd987b3cb1a35b924250b1aee02dd41097e0c534c3b48eb6240915afc1cd",
+      "seed": 1,
+      "products": {},
+      "trace_sha256": null
+    },
+    {
+      "name": "inline-counter_min_test",
+      "elf_sha256": "db5949894b722c4e3b61dc8d7ce7907df5b667f08c3c759281a1ac3ae3aef8d7",
+      "seed": 1,
+      "products": {
+        "counter_min_context.bin": "1c4a74436725b1c6646dc29421cb2fd0f336e5d4679c252c72427d64f40d0679"
+      },
+      "trace_sha256": "55fd14a6a8accfca955f8d23119cb1e8bb6ecb3c5487d81c6f85a30d817f4a34"
+    }
+  ]
+}

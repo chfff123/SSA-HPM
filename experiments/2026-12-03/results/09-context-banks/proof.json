@@ -1,0 +1,8 @@
+{
+  "property": "edgeValid implies equal 46-bit target",
+  "reset": "proved",
+  "inductive_step": "proved",
+  "wrong_slot": "counterexample",
+  "reference_sha256": "cbf1b3631ee07eddc70e10b91a9c46a2e31dbff268ec2f2420598220421869fd",
+  "candidate_sha256": "b4b8d95d664a043c692b6421694574d1b34095a38ef69de20194ad93c0aabdcd"
+}

@@ -1,0 +1,9 @@
+mapping,variant,top,area_um2,cells,slack_at_5ns,period_or_io_delay_ns,estimated_reg_to_reg_mhz
+unbuffered,stock,Rocket,60031.146,38483,-10.976,15.976,62.59
+unbuffered,original,Rocket,76721.582,47045,-16.4404,21.4404,46.64
+unbuffered,fixed,Rocket,80170.006,50106,-39.1532,44.1532,22.65
+unbuffered,fixed,sccodetableClockSinkDomain,736.288,696,4.3984,0.6016,
+buffered,stock,Rocket,62978.958,42177,0.9588,4.0412,247.45
+buffered,original,Rocket,80435.474,51699,1.0783,3.9217,254.99
+buffered,fixed,Rocket,84191.128,55145,0.8678,4.1322,242.0
+buffered,fixed,sccodetableClockSinkDomain,765.814,733,4.4331,0.5669,

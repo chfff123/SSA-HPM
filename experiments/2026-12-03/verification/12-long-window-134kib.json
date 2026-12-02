@@ -1,0 +1,11 @@
+{
+  "sha256sums": true,
+  "field_checks_per_model": 234,
+  "single_iteration_scaling": true,
+  "fresh_bt8r_crc32": {
+    "repetitions": 1,
+    "cycles": 29930,
+    "wire_bytes": 5243,
+    "byte_match": true
+  }
+}

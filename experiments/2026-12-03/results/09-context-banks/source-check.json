@@ -1,0 +1,8 @@
+{
+  "source_sha256": "528b19a6f3596775069e96c4827154c1c8e1483f31c099f58736f371640b23c1",
+  "modules": 13,
+  "emitted_sha256": "a7cd6410674169865dd9188aef245c561fd98ec06ffa37fa1b7df15282c28afc",
+  "physical_input_sha256": "08ed92d3682d7fa8d9ae27e6bc38c801c33545d8a0e666711cda6852117ff0eb",
+  "measured_input_sha256": "08ed92d3682d7fa8d9ae27e6bc38c801c33545d8a0e666711cda6852117ff0eb",
+  "identical": true
+}

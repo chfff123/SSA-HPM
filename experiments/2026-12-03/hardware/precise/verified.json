@@ -1,0 +1,34 @@
+{
+  "chipyard": {
+    "commit": "ee46501fcbc2b8ee5fec738ff370e0b25f2b912c",
+    "patch_sha256": "863848622be4efb62a37913bf5ea9b9a7a6189935e3596d4649c28d66eb19f15",
+    "files": {
+      "generators/chipyard/src/main/scala/SCCodeTable.scala": {
+        "upstream_sha256": null,
+        "compiled_sha256": "f4626632e599c619f429c481b5fa02a8964b3d29411f1d478d479b196574a409"
+      },
+      "generators/chipyard/src/main/scala/System.scala": {
+        "upstream_sha256": "e998dd48c7f358821577adc2ac4539c63c93cd6518a9869cd4ec2110c6d930ae",
+        "compiled_sha256": "7df4c3fd5ae9c8199a27b92ac35570aabf3f957dc522c57a867f60b47178794c"
+      }
+    }
+  },
+  "rocket-chip": {
+    "commit": "8f1e33b253e3bce741861c0a2e3ba8b7ff85b292",
+    "patch_sha256": "0b37c270120076161cbfafa8b7968d706f03f93aa96624320e629079f08ded48",
+    "files": {
+      "src/main/scala/rocket/CSR.scala": {
+        "upstream_sha256": "2044b40a44df024843b17c80cf04e4ecd3ad8cc795329724ecc83cc2718105e9",
+        "compiled_sha256": "852984d5ba6570d18763740d0cf54abc2313814440b2ec10edb484f94f98c34f"
+      },
+      "src/main/scala/rocket/RocketCore.scala": {
+        "upstream_sha256": "50fb95b3c90bba24b4c3d276bfe2a7a367f7caafefc6d10c499901d6b3007d1a",
+        "compiled_sha256": "a85e5a3aa5b9d2daa1ae791a4013328ae3dee037a4890590416024d07211d538"
+      },
+      "src/main/scala/rocket/ssahpm/SSAHPM.scala": {
+        "upstream_sha256": null,
+        "compiled_sha256": "2e9f3c43f373fb47020b4747f113f1e6beec85e8c517979f4741887dc739ed6e"
+      }
+    }
+  }
+}

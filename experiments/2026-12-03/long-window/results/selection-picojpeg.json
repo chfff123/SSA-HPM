@@ -1,0 +1,35 @@
+{
+  "workload": "picojpeg",
+  "budget": 137216,
+  "repetitions": 6,
+  "calibration": [
+    {
+      "case": "/home/chfff/ssa-hpm/experiments/2026-12-03-134kib-long-window/runs/calibration/picojpeg-n1/picojpeg--bt8r-p1-l1",
+      "model": "bt8r",
+      "repetitions": 1,
+      "cycles": 733176,
+      "wire": 24974,
+      "seconds": 153.55
+    },
+    {
+      "case": "/home/chfff/ssa-hpm/experiments/2026-12-03-134kib-long-window/runs/calibration/picojpeg-n2/picojpeg--bt8r-p1-l1",
+      "model": "bt8r",
+      "repetitions": 2,
+      "cycles": 1457309,
+      "wire": 49851,
+      "seconds": 292.96
+    }
+  ],
+  "wire_growth": 24877,
+  "trace_attempts": [
+    {
+      "repetitions": 6,
+      "wire": 149311
+    }
+  ],
+  "final": {
+    "stock": "runs/window/picojpeg-n6/picojpeg--stock",
+    "ssa": "runs/window/picojpeg-n6/picojpeg--ssa",
+    "bt8r": "runs/window/picojpeg-n6/picojpeg--bt8r-p1-l1"
+  }
+}

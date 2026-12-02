@@ -1,0 +1,53 @@
+{
+  "compressed": {
+    "dynamic_entries": 5503,
+    "exact_path_instret": 5,
+    "expected": 5,
+    "geomean": 2.0055117497822934,
+    "instructions": 848097,
+    "passes": {
+      "current": 5,
+      "stock": 5
+    },
+    "paths": 61,
+    "valid_pairs": 5
+  },
+  "directed_passes": 12,
+  "identical_seed_pairs": 8,
+  "library_matched": 2,
+  "malformed_dumps_rejected": 11,
+  "matched": {
+    "dynamic_entries": 5711,
+    "exact_path_instret": 9,
+    "expected": 9,
+    "geomean": 2.5057063952405287,
+    "instructions": 321716,
+    "passes": {
+      "current": 9,
+      "disabled": 9,
+      "software": 9,
+      "stock": 9
+    },
+    "paths": 150,
+    "valid_pairs": 9
+  },
+  "matched_coverage": 5,
+  "natural": {
+    "dynamic_entries": 34278,
+    "exact_path_instret": 22,
+    "expected": 22,
+    "geomean": 1.610938789655243,
+    "instructions": 5002532,
+    "passes": {
+      "current": 22,
+      "old": 16,
+      "stock": 22
+    },
+    "paths": 208,
+    "valid_pairs": 22
+  },
+  "previous_negative_controls": 2,
+  "raw_event_scalars": 192,
+  "rom_words": 512,
+  "seed_pairs": 8
+}
