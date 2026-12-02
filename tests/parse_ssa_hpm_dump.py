@@ -4,6 +4,7 @@ import csv
 import json
 import struct
 import sys
+from dump_abi import callee_pc, graph_issues, validate_layout
 
 
 HEADER_FIELDS = [
@@ -80,6 +81,7 @@ def parse_records(header, payload):
             "dblocked": u64(payload, off + header["hpe_dblocked_off"]),
             "dtlb_miss": u64(payload, off + header["hpe_dtlb_miss_off"]),
         }
+        record["callee_pc"] = callee_pc(record["callee46"])
         records.append(record)
     return records
 
@@ -150,7 +152,7 @@ def attach_buckets(records, heads, max_walk=1024):
 
 def write_csv(path, records):
     fields = [
-        "selfSC", "parentSC", "callee46", "nextSC", "valid",
+        "selfSC", "parentSC", "callee46", "callee_pc", "nextSC", "valid",
         "cycle", "time", "instret", "dmiss", "dblocked", "dtlb_miss",
         "addr", "buckets",
     ]
@@ -168,20 +170,21 @@ def main():
     ap.add_argument("dump")
     ap.add_argument("--json", dest="json_path")
     ap.add_argument("--csv", dest="csv_path")
+    ap.add_argument("--strict", action="store_true", help="reject invalid or unreachable dictionary entries")
     ap.add_argument("--show-zero", action="store_true")
     args = ap.parse_args()
 
     data = open(args.dump, "rb").read()
     header = parse_header(data)
     payload = data[header["header_bytes"]:]
-    if len(payload) < header["total_bytes"]:
-        raise ValueError(f"payload too small: got {len(payload)}, need {header['total_bytes']}")
-    payload = payload[:header["total_bytes"]]
+    validate_layout(header, len(payload))
 
     records = parse_records(header, payload)
     heads = parse_dict(header, payload)
     stack = parse_stack(header, payload)
-    warnings = attach_buckets(records, heads)
+    warnings = attach_buckets(records, heads, max_walk=8) + graph_issues(records)
+    if warnings and args.strict:
+        raise ValueError("; ".join(warnings))
 
     shown = records if args.show_zero else [r for r in records if r["valid"] != 0]
     totals = {

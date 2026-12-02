@@ -1,0 +1,388 @@
+{
+  "counter-boundaries": {
+    "generators/chipyard/src/main/scala/SCCodeTable.scala": {
+      "sha256": "44ad1d2250e89b09f15ff9faf194b8688cbbe34c3a6da463be8a76995b068f93",
+      "published_in": [
+        {
+          "asset": "02-counter-boundaries.tar.gz",
+          "member": "02-counter-boundaries/source/generators/chipyard/src/main/scala/SCCodeTable.scala"
+        }
+      ]
+    },
+    "generators/chipyard/src/main/scala/System.scala": {
+      "sha256": "7df4c3fd5ae9c8199a27b92ac35570aabf3f957dc522c57a867f60b47178794c",
+      "published_in": [
+        {
+          "asset": "01-counter-min.tar.gz",
+          "member": "01-counter-min/chipyard/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "02-counter-boundaries.tar.gz",
+          "member": "02-counter-boundaries/source/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/reference/round2/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "05-edge-cache.tar.gz",
+          "member": "05-edge-cache/compact-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "05-edge-cache.tar.gz",
+          "member": "05-edge-cache/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "06-context-and-precise.tar.gz",
+          "member": "06-context-and-precise/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "06-context-and-precise.tar.gz",
+          "member": "06-context-and-precise/fold-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "06-context-and-precise.tar.gz",
+          "member": "06-context-and-precise/precise-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "06-context-and-precise.tar.gz",
+          "member": "06-context-and-precise/serial-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "07-precise-area.tar.gz",
+          "member": "07-precise-area/banked-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "08-fastlink-audit.tar.gz",
+          "member": "design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "08-fastlink-audit.tar.gz",
+          "member": "reference/banked-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "08-rom-writeback.tar.gz",
+          "member": "08-rom-writeback/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "10-tagged-writeback.tar.gz",
+          "member": "10-tagged-writeback/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "optional-precise-build-cache.tgz",
+          "member": "memo-upper/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "optional-serial-build-cache.tgz",
+          "member": "serial-upper/generators/chipyard/src/main/scala/System.scala"
+        }
+      ]
+    },
+    "generators/rocket-chip/src/main/scala/rocket/CSR.scala": {
+      "sha256": "010a6a1c4c1a0fc11c3a1a5996346721d486d35dd2401bad1a392ca2f2a49030",
+      "published_in": [
+        {
+          "asset": "02-counter-boundaries.tar.gz",
+          "member": "02-counter-boundaries/source/generators/rocket-chip/src/main/scala/rocket/CSR.scala"
+        },
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/reference/round2/generators/rocket-chip/src/main/scala/rocket/CSR.scala"
+        }
+      ]
+    },
+    "generators/rocket-chip/src/main/scala/rocket/RocketCore.scala": {
+      "sha256": "ad31e677c1fb3b2fb6c73c10b79aa9f9ae4a4f075efa5533d8fdb2651a4fed75",
+      "published_in": [
+        {
+          "asset": "02-counter-boundaries.tar.gz",
+          "member": "02-counter-boundaries/source/generators/rocket-chip/src/main/scala/rocket/RocketCore.scala"
+        }
+      ]
+    },
+    "generators/rocket-chip/src/main/scala/rocket/ssahpm/SSAHPM.scala": {
+      "sha256": "775da802fdb42cce0fa9ef007e2f09c2a0ab26111a340e0abd1d7da577243dc5",
+      "published_in": [
+        {
+          "asset": "01-counter-min.tar.gz",
+          "member": "01-counter-min/chipyard/generators/rocket-chip/src/main/scala/rocket/ssahpm/SSAHPM.scala"
+        },
+        {
+          "asset": "02-counter-boundaries.tar.gz",
+          "member": "02-counter-boundaries/source/generators/rocket-chip/src/main/scala/rocket/ssahpm/SSAHPM.scala"
+        },
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/reference/round2/generators/rocket-chip/src/main/scala/rocket/ssahpm/SSAHPM.scala"
+        }
+      ]
+    },
+    "tests/ssa_hpm_stage1_proof.S": {
+      "sha256": "5fba66fad57f21b5d98bb4f5f79b7f3d53784a74c516b3de7a2fff199e8008f7",
+      "published_in": [
+        {
+          "asset": "02-counter-boundaries.tar.gz",
+          "member": "02-counter-boundaries/source/tests/ssa_hpm_stage1_proof.S"
+        },
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/regression/ssa_hpm_stage1_proof.S"
+        }
+      ]
+    }
+  },
+  "counter-boundaries-model": {
+    "generators/chipyard/src/main/scala/SCCodeTable.scala": {
+      "sha256": "44ad1d2250e89b09f15ff9faf194b8688cbbe34c3a6da463be8a76995b068f93",
+      "published_in": [
+        {
+          "asset": "02-counter-boundaries.tar.gz",
+          "member": "02-counter-boundaries/source/generators/chipyard/src/main/scala/SCCodeTable.scala"
+        }
+      ]
+    },
+    "generators/chipyard/src/main/scala/System.scala": {
+      "sha256": "7df4c3fd5ae9c8199a27b92ac35570aabf3f957dc522c57a867f60b47178794c",
+      "published_in": [
+        {
+          "asset": "01-counter-min.tar.gz",
+          "member": "01-counter-min/chipyard/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "02-counter-boundaries.tar.gz",
+          "member": "02-counter-boundaries/source/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/reference/round2/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "05-edge-cache.tar.gz",
+          "member": "05-edge-cache/compact-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "05-edge-cache.tar.gz",
+          "member": "05-edge-cache/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "06-context-and-precise.tar.gz",
+          "member": "06-context-and-precise/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "06-context-and-precise.tar.gz",
+          "member": "06-context-and-precise/fold-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "06-context-and-precise.tar.gz",
+          "member": "06-context-and-precise/precise-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "06-context-and-precise.tar.gz",
+          "member": "06-context-and-precise/serial-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "07-precise-area.tar.gz",
+          "member": "07-precise-area/banked-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "08-fastlink-audit.tar.gz",
+          "member": "design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "08-fastlink-audit.tar.gz",
+          "member": "reference/banked-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "08-rom-writeback.tar.gz",
+          "member": "08-rom-writeback/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "10-tagged-writeback.tar.gz",
+          "member": "10-tagged-writeback/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "optional-precise-build-cache.tgz",
+          "member": "memo-upper/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "optional-serial-build-cache.tgz",
+          "member": "serial-upper/generators/chipyard/src/main/scala/System.scala"
+        }
+      ]
+    },
+    "generators/rocket-chip/src/main/scala/rocket/CSR.scala": {
+      "sha256": "010a6a1c4c1a0fc11c3a1a5996346721d486d35dd2401bad1a392ca2f2a49030",
+      "published_in": [
+        {
+          "asset": "02-counter-boundaries.tar.gz",
+          "member": "02-counter-boundaries/source/generators/rocket-chip/src/main/scala/rocket/CSR.scala"
+        },
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/reference/round2/generators/rocket-chip/src/main/scala/rocket/CSR.scala"
+        }
+      ]
+    },
+    "generators/rocket-chip/src/main/scala/rocket/RocketCore.scala": {
+      "sha256": "95e53fa595dd491986040a04ecd06f4be3e9766a309cda064a3bdd90137a3361",
+      "published_in": [
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/reference/round2/generators/rocket-chip/src/main/scala/rocket/RocketCore.scala"
+        }
+      ]
+    },
+    "generators/rocket-chip/src/main/scala/rocket/ssahpm/SSAHPM.scala": {
+      "sha256": "775da802fdb42cce0fa9ef007e2f09c2a0ab26111a340e0abd1d7da577243dc5",
+      "published_in": [
+        {
+          "asset": "01-counter-min.tar.gz",
+          "member": "01-counter-min/chipyard/generators/rocket-chip/src/main/scala/rocket/ssahpm/SSAHPM.scala"
+        },
+        {
+          "asset": "02-counter-boundaries.tar.gz",
+          "member": "02-counter-boundaries/source/generators/rocket-chip/src/main/scala/rocket/ssahpm/SSAHPM.scala"
+        },
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/reference/round2/generators/rocket-chip/src/main/scala/rocket/ssahpm/SSAHPM.scala"
+        }
+      ]
+    }
+  },
+  "rom-round2": {
+    "generators/chipyard/src/main/scala/SCCodeTable.scala": {
+      "sha256": "e14d5cb9601508d0e1aa01de19a44adc284e460d82f787f797e77ee9a62a4462",
+      "published_in": [
+        {
+          "asset": "03-rom-and-baselines.tar.gz",
+          "member": "03-rom-and-baselines/design/SCCodeTable.scala"
+        },
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/reference/round2/generators/chipyard/src/main/scala/SCCodeTable.scala"
+        }
+      ]
+    },
+    "generators/chipyard/src/main/scala/System.scala": {
+      "sha256": "7df4c3fd5ae9c8199a27b92ac35570aabf3f957dc522c57a867f60b47178794c",
+      "published_in": [
+        {
+          "asset": "01-counter-min.tar.gz",
+          "member": "01-counter-min/chipyard/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "02-counter-boundaries.tar.gz",
+          "member": "02-counter-boundaries/source/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/reference/round2/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "05-edge-cache.tar.gz",
+          "member": "05-edge-cache/compact-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "05-edge-cache.tar.gz",
+          "member": "05-edge-cache/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "06-context-and-precise.tar.gz",
+          "member": "06-context-and-precise/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "06-context-and-precise.tar.gz",
+          "member": "06-context-and-precise/fold-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "06-context-and-precise.tar.gz",
+          "member": "06-context-and-precise/precise-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "06-context-and-precise.tar.gz",
+          "member": "06-context-and-precise/serial-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "07-precise-area.tar.gz",
+          "member": "07-precise-area/banked-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "08-fastlink-audit.tar.gz",
+          "member": "design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "08-fastlink-audit.tar.gz",
+          "member": "reference/banked-design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "08-rom-writeback.tar.gz",
+          "member": "08-rom-writeback/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "10-tagged-writeback.tar.gz",
+          "member": "10-tagged-writeback/design/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "optional-precise-build-cache.tgz",
+          "member": "memo-upper/generators/chipyard/src/main/scala/System.scala"
+        },
+        {
+          "asset": "optional-serial-build-cache.tgz",
+          "member": "serial-upper/generators/chipyard/src/main/scala/System.scala"
+        }
+      ]
+    },
+    "generators/rocket-chip/src/main/scala/rocket/CSR.scala": {
+      "sha256": "010a6a1c4c1a0fc11c3a1a5996346721d486d35dd2401bad1a392ca2f2a49030",
+      "published_in": [
+        {
+          "asset": "02-counter-boundaries.tar.gz",
+          "member": "02-counter-boundaries/source/generators/rocket-chip/src/main/scala/rocket/CSR.scala"
+        },
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/reference/round2/generators/rocket-chip/src/main/scala/rocket/CSR.scala"
+        }
+      ]
+    },
+    "generators/rocket-chip/src/main/scala/rocket/RocketCore.scala": {
+      "sha256": "95e53fa595dd491986040a04ecd06f4be3e9766a309cda064a3bdd90137a3361",
+      "published_in": [
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/reference/round2/generators/rocket-chip/src/main/scala/rocket/RocketCore.scala"
+        }
+      ]
+    },
+    "generators/rocket-chip/src/main/scala/rocket/ssahpm/SSAHPM.scala": {
+      "sha256": "775da802fdb42cce0fa9ef007e2f09c2a0ab26111a340e0abd1d7da577243dc5",
+      "published_in": [
+        {
+          "asset": "01-counter-min.tar.gz",
+          "member": "01-counter-min/chipyard/generators/rocket-chip/src/main/scala/rocket/ssahpm/SSAHPM.scala"
+        },
+        {
+          "asset": "02-counter-boundaries.tar.gz",
+          "member": "02-counter-boundaries/source/generators/rocket-chip/src/main/scala/rocket/ssahpm/SSAHPM.scala"
+        },
+        {
+          "asset": "04-frozen-artifact.tar.gz",
+          "member": "04-frozen-artifact/artifact/reference/round2/generators/rocket-chip/src/main/scala/rocket/ssahpm/SSAHPM.scala"
+        }
+      ]
+    }
+  }
+}

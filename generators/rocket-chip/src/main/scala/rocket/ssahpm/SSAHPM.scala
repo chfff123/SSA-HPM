@@ -43,6 +43,29 @@ val CSR_SSC_LOOKUP_ID  = 0x7FF
 val CSR_SSC_CURSC    = 0x7E8
 val CSR_SSC_STACK_SP = 0x7E9
 val CSR_SSC_NEXTFREE = 0x7EA
+// ABI extension: aligned v1 keys retain their value. Key bit 45 stores byte PC bit 1.
+val CSR_SSC_RESUME_PC = 0x7EB
+val CSR_SSC_ARENA_TOP = 0x7EC
+val CSR_SSC_STATUS = 0x7ED
+// ROM-only readout of a deferred parent/child accumulator bank.
+val CSR_EDGE_ID = 0x7D9
+val CSR_EDGE_CYCLE = 0x7DA
+val CSR_EDGE_INSTRET = 0x7DB
+val CSR_EDGE_DMISS = 0x7DC
+val CSR_EDGE_DBLOCKED = 0x7DD
+val CSR_EDGE_DTLB_MISS = 0x7DE
+val CSR_EDGE_PENDING = 0x7DF
+val CSR_MEMO_CHILD = 0x7E7
+val DEPTH_MEMO_ENTRIES = 4
+val SC_CTRL_SPILL_PARENT = 10
+val SC_CTRL_SPILL_CHILD = 11
+val SC_CTRL_SPILL_DONE = 12
+// Every physical input can advance by at most one per ungated clock on Rocket.
+val EDGE_ACCUMULATOR_BITS = 16
+val SC_CTRL_FAIL_STACK = 6
+val SC_CTRL_FAIL_RECORD = 7
+val SC_CTRL_FAIL_CHAIN = 8
+val SC_CTRL_FAIL_LINK = 9
 val SC_CTRL_NONE      = 0
 val SC_CTRL_CREATE    = 1
 val SC_CTRL_LOOKUP    = 2
@@ -140,6 +163,7 @@ val SC_MAX_CHAIN_WALK: Int = 8
   val SC_FUNC_LOOKUP_OFF: BigInt = 0x300
   val SC_FUNC_CREATE_OFF: BigInt = 0x600
   val SC_FUNC_RECORD_OFF: BigInt = 0x900
+  val SC_FUNC_SPILL_OFF:  BigInt = 0xC00
 
   val SC_FUNC_HASH_ADDR:   BigInt = SC_CODE_TABLE_BASE + SC_FUNC_HASH_OFF
   val SC_FUNC_LOOKUP_ADDR: BigInt = SC_CODE_TABLE_BASE + SC_FUNC_LOOKUP_OFF

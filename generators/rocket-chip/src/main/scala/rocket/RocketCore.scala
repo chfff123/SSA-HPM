@@ -356,6 +356,21 @@ val scTopReturnFire = WireDefault(false.B)
 
 val rf = new RegFile(regAddrMask, xLen)
 
+// The generated monitor ROM exclusively uses x0 and the seven ABI temporaries.
+// Both banks implement write-through on a same-cycle read. The scoreboard still
+// serializes outstanding writers sharing an architectural destination number.
+def scInRom(pc: UInt): Bool =
+  (pc >> log2Ceil(SSAHPMConsts.SC_CODE_TABLE_SIZE.toInt)) ===
+    (SSAHPMConsts.SC_CODE_TABLE_BASE / SSAHPMConsts.SC_CODE_TABLE_SIZE).U
+def scScratch(addr: UInt): Bool = (addr >= 5.U && addr <= 7.U) || addr >= 28.U
+def scScratchIndex(addr: UInt): UInt = Cat(addr(4), addr(1,0))
+
+val scRomRf = new RegFile(7, xLen, true)
+val scIdRom = scInRom(ibuf.io.pc)
+val scExRom = scInRom(ex_reg_pc)
+val scMemRom = scInRom(mem_reg_pc)
+val scWbRom = scInRom(wb_reg_pc)
+
 def decodeArchReg(addr: UInt, raw: UInt): UInt =
   Mux(
     scSpBiasActive && (addr === spRegIdx),
@@ -363,7 +378,9 @@ def decodeArchReg(addr: UInt, raw: UInt): UInt =
     raw
   )
 
-val id_rs_raw = id_raddr.map(rf.read _)
+val id_rs_raw = id_raddr.map { addr =>
+  Mux(scIdRom, scRomRf.read(scScratchIndex(addr)), rf.read(addr))
+}
 val archSPRaw = rf.read(spRegIdx)
 val id_rs = (id_raddr zip id_rs_raw).map { case (addr, raw) =>
   decodeArchReg(addr, raw)
@@ -493,7 +510,10 @@ val ctrl_killd = Wire(Bool())
     (ex_reg_valid && ex_ctrl.wxd, ex_waddr, mem_reg_wdata),
     (mem_reg_valid && mem_ctrl.wxd && !mem_ctrl.mem, mem_waddr, wb_reg_wdata),
     (mem_reg_valid && mem_ctrl.wxd, mem_waddr, dcache_bypass_data))
-  val id_bypass_src = id_raddr.map(raddr => bypass_sources.map(s => s._1 && s._2 === raddr))
+  val scBypassDomain = IndexedSeq(true.B, scIdRom === scExRom, scIdRom === scMemRom, scIdRom === scMemRom)
+  val id_bypass_src = id_raddr.map(raddr => bypass_sources.zip(scBypassDomain).map {
+    case ((valid, dest, _), sameBank) => valid && sameBank && dest === raddr
+  })
 
   // execute stage
   val bypass_mux = bypass_sources.map(_._3)
@@ -866,7 +886,15 @@ val rf_store_data =
     rf_wdata
   )
 
-when (rf_wen) { rf.write(rf_waddr, rf_store_data) }
+// A miss can complete after control returns to the other bank. Preserve the
+// issuing domain at scoreboard allocation, just as Rocket preserves rd in the tag.
+val scPendingRom = Reg(Vec(8, Bool()))
+when (wb_wen && wb_set_sboard && scScratch(wb_waddr)) {
+  scPendingRom(scScratchIndex(wb_waddr)) := scWbRom
+}
+val scWriteRom = scScratch(rf_waddr) && Mux(ll_wen, scPendingRom(scScratchIndex(ll_waddr)), scWbRom)
+when (rf_wen && scWriteRom)  { scRomRf.write(scScratchIndex(rf_waddr), rf_wdata) }
+when (rf_wen && !scWriteRom) { rf.write(rf_waddr, rf_store_data) }
 
   if (rocketParams.enableTraceCoreIngress) {
     val trace_ingress = Module(new TraceCoreIngress(traceIngressParams))
@@ -1114,6 +1142,11 @@ when (rf_wen) { rf.write(rf_waddr, rf_store_data) }
 
   when (io.dmem.perf.tlbMiss) {
     scDtlbMissCounter := scDtlbMissCounter + 1.U
+  }
+
+  // Simulation-only observer also sees events on the monitor-disabled control.
+  when (io.dmem.perf.acquire || (id_ctrl.mem && dcache_blocked) || io.dmem.perf.tlbMiss) {
+    printf(p"[raw-hpm] ${Decimal(csr.io.time)} ${Decimal(io.dmem.perf.acquire)} ${Decimal(id_ctrl.mem && dcache_blocked)} ${Decimal(io.dmem.perf.tlbMiss)}\n")
   }
 
   csr.io.ssc_cur_dmiss_in      := scDmissCounter
@@ -1392,16 +1425,8 @@ when (rf_wen) { rf.write(rf_waddr, rf_store_data) }
     targetPC := (rs1Val & clearLSB)
   } 
 
-  val shifted = (targetPC>>2).asUInt
-  
-  val CalleeAddr46 = Wire(UInt(46.W))
-
-  if(shifted.getWidth >=46){
-    CalleeAddr46:=shifted(45,0)
-  }else{
-    CalleeAddr46:=Cat(0.U((46-shifted.getWidth).W),shifted)
-  }
-
+  // Positive machine addresses below 2^47. Preserve all aligned v1 record keys.
+  val CalleeAddr46 = Cat(targetPC(1), targetPC.pad(47)(46,2))
 
   //最终的 call/ret 信号
   val isCall = isCjalr || isCall32
@@ -1436,7 +1461,7 @@ when (rf_wen) { rf.write(rf_waddr, rf_store_data) }
 // 顶层 RET 结束 session 后，后续 CALL 可以再次启动新的 session。
 
 val scSessionStartFire =
-  scEnabled && scBiasSafe && !scBaseCaptured &&
+  scEnabled && (csr.io.ssc_arena_top_out =/= 0.U || scBiasSafe) && !scBaseCaptured &&
   wb_valid && commitValid && isCall
 
 
@@ -1457,21 +1482,21 @@ when (commitValid && isCall) {
 }
 
 val scBaseActiveVal =
-  Mux(scSessionStartFire, archSP, scBaseRegVal)
+  Mux(scSessionStartFire, Mux(csr.io.ssc_arena_top_out =/= 0.U, csr.io.ssc_arena_top_out, archSP), scBaseRegVal)
 
 val scBaseCaptureFire = scSessionStartFire
 
 val scRegionReady =
   scEnabled &&
   (scBaseCaptured || scSessionStartFire) &&
-  (scSpBiasActive || scSessionStartFire) &&
+  (csr.io.ssc_arena_top_out =/= 0.U || scSpBiasActive || scSessionStartFire) &&
   (scBaseActiveVal =/= 0.U)
 
 when (!scEnabled) {
   scBaseCaptured := false.B
   scSessionDone  := false.B
   scSpBiasActive := false.B
-}.elsewhen (wb_valid && commitValid && isCall && !scBaseCaptured && !scBiasSafe) {
+}.elsewhen (wb_valid && commitValid && isCall && !scBaseCaptured && !scBiasSafe && csr.io.ssc_arena_top_out === 0.U) {
   printf(
     p"[scbase-skip] pc=0x${Hexadecimal(commitPC)} archSP=0x${Hexadecimal(archSP)} " +
     p"candidateVisibleSP=0x${Hexadecimal(scBiasedSP)} floor=0x${Hexadecimal(scVisibleSpFloor)} " +
@@ -1481,10 +1506,10 @@ when (!scEnabled) {
 }.elsewhen (scBaseCaptureFire) {
   scBaseCaptured := true.B
   scSessionDone  := false.B
-  scSpBiasActive := true.B
+  scSpBiasActive := csr.io.ssc_arena_top_out === 0.U
 
   csr.io.ssc_scbase_set_valid := true.B
-  csr.io.ssc_scbase_set_data  := archSP
+  csr.io.ssc_scbase_set_data  := scBaseActiveVal
 
   printf(
     p"[scbase-capture] pc=0x${Hexadecimal(commitPC)} scBase=0x${Hexadecimal(archSP)} " +
@@ -1506,13 +1531,27 @@ when (!scEnabled) {
     p"reserve=0x${Hexadecimal(SSAHPMConsts.SC_RESERVE_BYTES.U(xLen.W))}\n"
   )
 }
-  when (scRegionReady && wb_valid && commitValid && isCall) {
-    sc_take_pc_wb := true.B
-    sc_wb_target_pc := scCallEntry
-  }.elsewhen (scRegionReady && wb_valid && commitValid && isRet) {
-    sc_take_pc_wb := true.B
-    sc_wb_target_pc := scRetEntry
+  // If a call cannot be represented, suppress its entire subtree. Its return
+  // never pops the caller. The sticky status invalidates the epoch for readers.
+  val scSkippedDepth = RegInit(0.U(xLen.W))
+  val scSkip = scSkippedDepth =/= 0.U
+  val scReject = csr.io.ssc_ctrl_we && csr.io.ssc_ctrl_wdata >= SSAHPMConsts.SC_CTRL_FAIL_STACK.U &&
+    csr.io.ssc_ctrl_wdata <= SSAHPMConsts.SC_CTRL_FAIL_LINK.U
+  when (!scEnabled) {
+    scSkippedDepth := 0.U
+  }.elsewhen (scReject) {
+    scSkippedDepth := 1.U
+  }.elsewhen (scSkip && wb_valid && commitValid && !scWbRom) {
+    when (isCall) { scSkippedDepth := scSkippedDepth + 1.U }
+    when (isRet)  { scSkippedDepth := scSkippedDepth - 1.U }
   }
+  // Every indirect jump through the ROM's target register is a trampoline back to
+  // application code. Only retired transfers can delimit an accounting interval.
+  val scRomPageBits = log2Ceil(SSAHPMConsts.SC_CODE_TABLE_SIZE.toInt)
+  val scRomPage = (SSAHPMConsts.SC_CODE_TABLE_BASE >> scRomPageBits).U
+  val scTrampoline = ((SSAHPMConsts.SC_CT_TARGET_REG << 15) | 0x67).U(32.W)
+  csr.io.ssc_resume_application := scRegionReady && wb_valid && commitValid &&
+    (commitPC >> scRomPageBits) === scRomPage && commitInst === scTrampoline
 
   val scLookupFire =
     scRegionReady &&
@@ -1568,6 +1607,88 @@ val printCalleeAddr46 =
 val lookupId =
   csr.io.ssc_lookup_id_out(HPEIdWidth - 1, 0)
 
+  // The last successful ROM push guarantees its packed stack slot is already
+  // in memory. Parent identity fixes stack depth, even for recursive calls.
+  val edgeIdWidth = log2Ceil(MaxHPERecords + 1)
+  val edgeValid = RegInit(false.B)
+  val edgeParent = Reg(UInt(edgeIdWidth.W))
+  val edgeChild = Reg(UInt(edgeIdWidth.W))
+  val edgeFill = RegInit(false.B)
+  val banksDirty = csr.io.ssc_banks_dirty
+  // A successful slow push is the last writer of this physical stack slot.
+  // Parent and child IDs each identify one immutable context in this session.
+  val memoEntries = SSAHPMConsts.DEPTH_MEMO_ENTRIES
+  require(isPow2(memoEntries) && memoEntries >= 2)
+  val memoBits = log2Ceil(memoEntries)
+  val memoValid = RegInit(VecInit(Seq.fill(memoEntries)(false.B)))
+  val memoParent = Reg(Vec(memoEntries, UInt(edgeIdWidth.W)))
+  val memoChild = Reg(Vec(memoEntries, UInt(edgeIdWidth.W)))
+  val memoTarget = Reg(Vec(memoEntries, UInt(46.W)))
+  // A fill or promotion selects the slot holding the valid active target.
+  val activeTargetSlot = Reg(UInt(memoBits.W))
+  val edgeTarget = memoTarget(activeTargetSlot)
+  val pushSlot = scStackSp(memoBits - 1, 0)
+  val popSlot = pushSlot - 1.U
+  val slot = Mux(isCall, pushSlot, popSlot)
+  val applicationBoundary = scRegionReady && !scSkip && wb_valid && commitValid &&
+    !scWbRom && (isCall || isRet)
+  val edgeCall = isCall && currSC === edgeParent && CalleeAddr46 === edgeTarget &&
+    scStackSp < FuncStackDepth.U
+  val edgeReturn = isRet && currSC === edgeChild && scStackSp > 1.U
+  val activeHit = edgeValid && (edgeCall || edgeReturn)
+  val memoCall = isCall && currSC === memoParent(slot) && CalleeAddr46 === memoTarget(slot) && scStackSp < FuncStackDepth.U
+  val memoReturn = isRet && currSC === memoChild(slot) && scStackSp > 1.U
+  val memoHit = memoValid(slot) && (memoCall || memoReturn)
+  val promote = !activeHit && memoHit
+  val fastTransfer = applicationBoundary && csr.io.ssc_fast_safe && csr.io.ssc_bank_available && (activeHit || memoHit)
+  when (applicationBoundary && !csr.io.ssc_fast_safe && (activeHit || promote)) {
+    printf(p"[edge-age] ${Decimal(csr.io.time)}\n")
+  }
+  val slowTransfer = applicationBoundary && !fastTransfer
+  csr.io.ssc_fast_dest := Mux(isCall, Mux(promote, memoChild(slot), edgeChild),
+    Mux(promote, memoParent(slot), edgeParent))
+  csr.io.ssc_memo_child := RegEnable(Mux(memoValid(slot) && memoCall, memoChild(slot), 0.U), 0.U(edgeIdWidth.W), slowTransfer)
+  csr.io.ssc_fast_transfer := fastTransfer
+  csr.io.ssc_fast_call := isCall
+
+  when (slowTransfer) {
+    sc_take_pc_wb := true.B
+    sc_wb_target_pc := Mux(banksDirty,
+      (SSAHPMConsts.SC_CODE_TABLE_BASE + SSAHPMConsts.SC_FUNC_SPILL_OFF).U,
+      Mux(isCall, scCallEntry, scRetEntry))
+  }
+  when (!scEnabled || scTopReturnFire || scReject) {
+    edgeValid := false.B
+    edgeFill := false.B
+    memoValid.foreach(_ := false.B)
+  }.otherwise {
+    when (fastTransfer && promote) {
+      edgeParent := memoParent(slot)
+      edgeChild := memoChild(slot)
+      activeTargetSlot := slot
+      edgeValid := true.B
+    }
+    when (slowTransfer && isCall) { edgeValid := false.B }
+    when (scCreateFire || scEnterHitFire) { edgeFill := true.B }
+    when (csr.io.ssc_resume_application && edgeFill) {
+      edgeParent := csr.io.ssc_arg1_out
+      edgeChild := currSC
+      activeTargetSlot := popSlot
+      edgeValid := csr.io.ssc_arg1_out =/= 0.U && currSC =/= 0.U
+      memoValid(popSlot) := csr.io.ssc_arg1_out =/= 0.U && currSC =/= 0.U
+      memoParent(popSlot) := csr.io.ssc_arg1_out
+      memoChild(popSlot) := currSC
+      memoTarget(popSlot) := csr.io.ssc_arg0_out
+      edgeFill := false.B
+    }
+  }
+  when (fastTransfer) {
+    printf(p"[edge-fast] ${Decimal(csr.io.time)} ${Decimal(isCall)}\n")
+  }
+  when (fastTransfer && promote) { printf(p"[memo-promote] ${Decimal(csr.io.time)}\n") }
+  when (slowTransfer && banksDirty) {
+    printf(p"[edge-spill] ${Decimal(csr.io.time)}\n")
+  }
 // ===================== SSA-HPM: SCStack software-owned view end =============================
 scTopReturnFire :=
   scRegionReady &&
@@ -1713,7 +1834,7 @@ val lookupIdIdx = Mux(lookupIdValid, lookupId, 0.U)(HPEArrayIdxWidth - 1, 0)
 // ===================== print =======================
 
 when (commitValid) {
-  csr.io.ssc_event_valid := scRegionReady && commitValid && (isCall || isRet)
+  csr.io.ssc_event_valid := scRegionReady && !scSkip && commitValid && (isCall || isRet)
   csr.io.ssc_event_arg0  := sscArg0
   csr.io.ssc_event_arg1  := sscArg1
   csr.io.ssc_event_arg2  := sscArg2

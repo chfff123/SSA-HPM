@@ -14,6 +14,7 @@ import freechips.rocketchip.util.property
 import scala.collection.mutable.LinkedHashMap
 import Instructions._
 import CustomInstructions._
+import freechips.rocketchip.rocket.ssahpm.{SSAHPMConsts, SsaHpmWordGate}
 
 class MStatus extends Bundle {
   // not truly part of mstatus, but convenient
@@ -212,6 +213,9 @@ object CSR
   val hpmWidth = 40
 
   val maxPMPs = 16
+  val CSR_SSC_RESUME_PC = 0x7EB
+  val CSR_SSC_ARENA_TOP = 0x7EC
+  val CSR_SSC_STATUS = 0x7ED
   val CSR_SSC_ENABLE = 0x7EF
   val CSR_SSC_CTRL   = 0x7F0
   val CSR_SSC_BASE   = 0x7F1
@@ -341,6 +345,14 @@ class CSRFileIO(hasBeu: Boolean)(implicit p: Parameters) extends CoreBundle
   val scontext = Output(UInt(coreParams.scontextWidth.W))
   val fiom = Output(Bool())
 
+  val ssc_resume_application = Input(Bool())
+  val ssc_fast_transfer = Input(Bool())
+  val ssc_fast_safe = Output(Bool())
+  val ssc_bank_available = Output(Bool())
+  val ssc_banks_dirty = Output(Bool())
+  val ssc_fast_call = Input(Bool())
+  val ssc_memo_child = Input(UInt(log2Ceil(SSAHPMConsts.HPE_RECORD_NUM + 1).W))
+  val ssc_fast_dest = Input(UInt(log2Ceil(SSAHPMConsts.HPE_RECORD_NUM + 1).W))
   val ssc_event_valid = Input(Bool())
   val ssc_event_arg0  = Input(UInt(xLen.W))
   val ssc_event_arg1  = Input(UInt(xLen.W))
@@ -353,6 +365,7 @@ class CSRFileIO(hasBeu: Boolean)(implicit p: Parameters) extends CoreBundle
 
   val ssc_ctrl_out          = Output(UInt(xLen.W))
   val ssc_base_out          = Output(UInt(xLen.W))
+  val ssc_arena_top_out   = Output(UInt(xLen.W))
   val ssc_scbase_set_valid  = Input(Bool())
   val ssc_scbase_set_data   = Input(UInt(xLen.W))
   val ssc_ctrl_we           = Output(Bool())
@@ -594,35 +607,99 @@ class CSRFile(
   val reg_mtval2 = Reg(UInt(((maxSVAddrBits + 1) min xLen).W))
   val reg_mscratch   = Reg(Bits(xLen.W))
   val reg_ssc_enable = RegInit(false.B)
-  val reg_ssc_ctrl   = RegInit(0.U(xLen.W))
-  val reg_scbase     = RegInit(0.U(xLen.W))
-  val reg_ssc_arg0 = RegInit(0.U(xLen.W))
-  val reg_ssc_arg1 = RegInit(0.U(xLen.W))
-  val reg_ssc_type = RegInit(0.U(xLen.W))
-  val reg_ssc_arg2 = RegInit(0.U(xLen.W))
-  val reg_ssc_snap_cycle   = RegInit(0.U(xLen.W))
-  val reg_ssc_snap_time    = RegInit(0.U(xLen.W))
-  val reg_ssc_snap_instret = RegInit(0.U(xLen.W))
+  // Keep the software-visible 64-bit words, including independent cycle/time overrides.
+  // The write bus is shared. A bank samples it only on its enabled core clock edge.
+  val monitorWriteBus = Wire(UInt(xLen.W))
+  class MonitorWord(initial: Int) {
+    val enable = WireDefault(false.B)
+    val data = WireDefault(monitorWriteBus)
+    private val gate = Module(new SsaHpmWordGate)
+    gate.io.clk := clock
+    gate.io.enable := reset.asBool || enable
+    val value = withClock(gate.io.gated) { RegNext(Mux(reset.asBool, initial.U(xLen.W), data)) }
+    def writeCSR(): Unit = { enable := true.B }
+    def write(next: UInt): Unit = {
+      enable := true.B
+      data := next
+    }
+  }
+  val reg_ssc_ctrlWord = new MonitorWord(0)
+  val reg_ssc_ctrl = reg_ssc_ctrlWord.value
+  val reg_scbaseWord = new MonitorWord(0)
+  val reg_scbase = reg_scbaseWord.value
+  val reg_ssc_arg0Word = new MonitorWord(0)
+  val reg_ssc_arg0 = reg_ssc_arg0Word.value
+  val reg_ssc_arg1Word = new MonitorWord(0)
+  val reg_ssc_arg1 = reg_ssc_arg1Word.value
+  val reg_ssc_typeWord = new MonitorWord(0)
+  val reg_ssc_type = reg_ssc_typeWord.value
+  val reg_ssc_arg2Word = new MonitorWord(0)
+  val reg_ssc_arg2 = reg_ssc_arg2Word.value
+  val reg_ssc_snap_cycleWord = new MonitorWord(0)
+  val reg_ssc_snap_cycle = reg_ssc_snap_cycleWord.value
+  val reg_ssc_snap_timeWord = new MonitorWord(0)
+  val reg_ssc_snap_time = reg_ssc_snap_timeWord.value
+  val reg_ssc_snap_instretWord = new MonitorWord(0)
+  val reg_ssc_snap_instret = reg_ssc_snap_instretWord.value
 
-  val reg_ssc_delta_cycle   = RegInit(0.U(xLen.W))
-  val reg_ssc_delta_time    = RegInit(0.U(xLen.W))
-  val reg_ssc_delta_instret = RegInit(0.U(xLen.W))
+  val reg_ssc_delta_cycleWord = new MonitorWord(0)
+  val reg_ssc_delta_cycle = reg_ssc_delta_cycleWord.value
+  val reg_ssc_delta_timeWord = new MonitorWord(0)
+  val reg_ssc_delta_time = reg_ssc_delta_timeWord.value
+  val reg_ssc_delta_instretWord = new MonitorWord(0)
+  val reg_ssc_delta_instret = reg_ssc_delta_instretWord.value
   val reg_ssc_cur_time = RegInit(0.U(xLen.W))
 
-  val reg_ssc_snap_dmiss      = RegInit(0.U(xLen.W))
-  val reg_ssc_snap_dblocked   = RegInit(0.U(xLen.W))
-  val reg_ssc_snap_dtlb_miss  = RegInit(0.U(xLen.W))
+  val reg_ssc_snap_dmissWord = new MonitorWord(0)
+  val reg_ssc_snap_dmiss = reg_ssc_snap_dmissWord.value
+  val reg_ssc_snap_dblockedWord = new MonitorWord(0)
+  val reg_ssc_snap_dblocked = reg_ssc_snap_dblockedWord.value
+  val reg_ssc_snap_dtlb_missWord = new MonitorWord(0)
+  val reg_ssc_snap_dtlb_miss = reg_ssc_snap_dtlb_missWord.value
 
-  val reg_ssc_delta_dmiss      = RegInit(0.U(xLen.W))
-  val reg_ssc_delta_dblocked   = RegInit(0.U(xLen.W))
-  val reg_ssc_delta_dtlb_miss  = RegInit(0.U(xLen.W))
+  val reg_ssc_delta_dmissWord = new MonitorWord(0)
+  val reg_ssc_delta_dmiss = reg_ssc_delta_dmissWord.value
+  val reg_ssc_delta_dblockedWord = new MonitorWord(0)
+  val reg_ssc_delta_dblocked = reg_ssc_delta_dblockedWord.value
+  val reg_ssc_delta_dtlb_missWord = new MonitorWord(0)
+  val reg_ssc_delta_dtlb_miss = reg_ssc_delta_dtlb_missWord.value
 
-  val reg_ssc_bucket     = RegInit(0.U(xLen.W))
-  val reg_ssc_lookup_hit = RegInit(0.U(xLen.W))
-  val reg_ssc_lookup_id  = RegInit(0.U(xLen.W))
-  val reg_ssc_cursc    = RegInit(0.U(xLen.W))
-  val reg_ssc_stack_sp = RegInit(0.U(xLen.W))
-  val reg_ssc_nextfree = RegInit(1.U(xLen.W))
+  val reg_ssc_bucketWord = new MonitorWord(0)
+  val reg_ssc_bucket = reg_ssc_bucketWord.value
+  val reg_ssc_lookup_hitWord = new MonitorWord(0)
+  val reg_ssc_lookup_hit = reg_ssc_lookup_hitWord.value
+  val reg_ssc_lookup_idWord = new MonitorWord(0)
+  val reg_ssc_lookup_id = reg_ssc_lookup_idWord.value
+  val reg_ssc_curscWord = new MonitorWord(0)
+  val reg_ssc_cursc = reg_ssc_curscWord.value
+  val reg_ssc_stack_spWord = new MonitorWord(0)
+  val reg_ssc_stack_sp = reg_ssc_stack_spWord.value
+  val reg_ssc_nextfreeWord = new MonitorWord(1)
+  val reg_ssc_nextfree = reg_ssc_nextfreeWord.value
+  val reg_ssc_arena_topWord = new MonitorWord(0)
+  val reg_ssc_arena_top = reg_ssc_arena_topWord.value
+  val reg_ssc_status = RegInit(0.U(4.W))
+  // cycle and time use the same clock. Accumulate its delta once and add it
+  // to both independent 64-bit memory fields when the pair is drained.
+  val edgeBits = SSAHPMConsts.EDGE_ACCUMULATOR_BITS
+  require(edgeBits >= 3 && edgeBits <= xLen)
+  val bank0Sum = RegInit(VecInit(Seq.fill(5)(0.U(edgeBits.W))))
+  val bank1Sum = RegInit(VecInit(Seq.fill(5)(0.U(edgeBits.W))))
+  val spillChild = reg_ssc_ctrl === SSAHPMConsts.SC_CTRL_SPILL_CHILD.U
+  val bankIdWidth = log2Ceil(SSAHPMConsts.HPE_RECORD_NUM + 1)
+  val bank0Id = RegInit(0.U(bankIdWidth.W))
+  val bank1Id = RegInit(0.U(bankIdWidth.W))
+  val sourceId = reg_ssc_cursc(bankIdWidth - 1, 0)
+  val hit0 = bank0Id === sourceId
+  val hit1 = bank1Id === sourceId
+  val useBank0 = hit0 || (bank0Id === 0.U && !hit1)
+  val validSource = reg_ssc_cursc =/= 0.U && reg_ssc_cursc <= SSAHPMConsts.HPE_RECORD_NUM.U
+  io.ssc_bank_available := validSource && (hit0 || hit1 || bank0Id === 0.U || bank1Id === 0.U)
+  io.ssc_banks_dirty := bank0Id.orR || bank1Id.orR
+  val spillId = Mux(spillChild, bank1Id, bank0Id)
+  // CALL and RET populate exactly one of these arguments.
+  val scResumeKey = reg_ssc_arg0 | reg_ssc_arg2
+  val scResumePC = Cat(scResumeKey(44,0), scResumeKey(45), 0.U(1.W))
 
   val mtvecWidth = paddrBits min xLen
   val reg_mtvec = mtvecInit match {
@@ -706,7 +783,10 @@ class CSRFile(
 
   val reg_mcountinhibit = RegInit(0.U((CSR.firstHPM + nPerfCounters).W))
   io.inhibit_cycle := reg_mcountinhibit(0)
-  val reg_instret = WideCounter(64, io.retire, inhibit = reg_mcountinhibit(2))
+  // Rocket resolves ECALL and EBREAK inside CSRFile after writeback classified them as valid.
+  val countableRetire = Wire(UInt(log2Up(1 + retireWidth).W))
+  countableRetire := io.retire
+  val reg_instret = WideCounter(64, countableRetire, inhibit = reg_mcountinhibit(2))
   val reg_cycle = if (enableCommitLog) WideCounter(64, io.retire,     inhibit = reg_mcountinhibit(0))
     else withClock(io.ungated_clock) { WideCounter(64, !io.csr_stall, inhibit = reg_mcountinhibit(0)) }
   val reg_hpmevent = io.counters.map(c => RegInit(0.U(xLen.W)))
@@ -801,7 +881,20 @@ class CSRFile(
 
     CSR.CSR_SSC_CURSC    -> reg_ssc_cursc,
     CSR.CSR_SSC_STACK_SP -> reg_ssc_stack_sp,
-    CSR.CSR_SSC_NEXTFREE -> reg_ssc_nextfree,
+    // Legacy readers also reject incomplete profiles after the root has returned.
+    CSR.CSR_SSC_NEXTFREE -> Mux(reg_ssc_status =/= 0.U && reg_ssc_stack_sp === 0.U,
+                                ~0.U(xLen.W), reg_ssc_nextfree),
+    CSR.CSR_SSC_RESUME_PC -> scResumePC,
+    CSR.CSR_SSC_ARENA_TOP -> reg_ssc_arena_top,
+    CSR.CSR_SSC_STATUS -> reg_ssc_status,
+    SSAHPMConsts.CSR_EDGE_ID -> spillId,
+    SSAHPMConsts.CSR_EDGE_PENDING -> spillId.orR,
+    SSAHPMConsts.CSR_MEMO_CHILD -> io.ssc_memo_child,
+    SSAHPMConsts.CSR_EDGE_CYCLE -> Mux(spillChild, bank1Sum(0), bank0Sum(0)),
+    SSAHPMConsts.CSR_EDGE_INSTRET -> Mux(spillChild, bank1Sum(1), bank0Sum(1)),
+    SSAHPMConsts.CSR_EDGE_DMISS -> Mux(spillChild, bank1Sum(2), bank0Sum(2)),
+    SSAHPMConsts.CSR_EDGE_DBLOCKED -> Mux(spillChild, bank1Sum(3), bank0Sum(3)),
+    SSAHPMConsts.CSR_EDGE_DTLB_MISS -> Mux(spillChild, bank1Sum(4), bank0Sum(4)),
 
     CSR.CSR_SSC_CUR_DMISS       -> io.ssc_cur_dmiss_in,
     CSR.CSR_SSC_CUR_DBLOCKED    -> io.ssc_cur_dblocked_in,
@@ -1026,6 +1119,7 @@ class CSRFile(
   }
 
   val wdata = readModifyWriteCSR(io.rw.cmd, io.rw.rdata, io.rw.wdata)
+  monitorWriteBus := wdata
 
   val system_insn = io.rw.cmd === CSR.I
   val hlsv = Seq(HLV_B, HLV_BU, HLV_H, HLV_HU, HLV_W, HLV_WU, HLV_D, HSV_B, HSV_H, HSV_W, HSV_D, HLVX_HU, HLVX_WU)
@@ -1084,7 +1178,11 @@ class CSRFile(
     io_dec.write_illegal := addr(11,10).andR
     io_dec.write_flush := {
       val addr_m = addr | (PRV.M.U << CSR.modeLSB)
-      !(addr_m >= CSRs.mscratch.U && addr_m <= CSRs.mtval.U)
+      // These six ordinary bookkeeping registers are consumed at WB in program order.
+      // Control, enable and arena writes retain Rocket's serialization behavior.
+      val scMetadata = addr.isOneOf(CSR.CSR_SSC_CURSC.U, CSR.CSR_SSC_STACK_SP.U,
+        CSR.CSR_SSC_NEXTFREE.U, CSR.CSR_SSC_BUCKET.U, CSR.CSR_SSC_LOOKUP_HIT.U, CSR.CSR_SSC_LOOKUP_ID.U)
+      !(addr_m >= CSRs.mscratch.U && addr_m <= CSRs.mtval.U || scMetadata)
     }
     io_dec.system_illegal := !csr_addr_legal && !is_hlsv ||
       is_wfi && !allow_wfi ||
@@ -1173,6 +1271,9 @@ class CSRFile(
   io.gstatus.sd_rv32 := (xLen == 32).B && io.gstatus.sd
 
   val exception = insn_call || insn_break || io.exception
+  if (retireWidth == 1) {
+    when (insn_call || insn_break) { countableRetire := 0.U }
+  }
   assert(PopCount(insn_ret :: insn_call :: insn_break :: io.exception :: Nil) <= 1.U, "these conditions must be mutually exclusive")
 
   when (insn_wfi && !io.singleStep && !reg_debug) { reg_wfi := true.B }
@@ -1388,58 +1489,6 @@ class CSRFile(
     ssc_ctrl_wdata_wire := wdata
   }
 
-  val ssc_delta_cycle_fire =
-    csr_wen && decoded_addr(CSR.CSR_SSC_DELTA_CYCLE)
-
-  val ssc_delta_instret_fire =
-    csr_wen && decoded_addr(CSR.CSR_SSC_DELTA_INSTRET)
-
-  val ssc_delta_dmiss_fire =
-    csr_wen && decoded_addr(CSR.CSR_SSC_DELTA_DMISS)
-
-  val ssc_delta_dblocked_fire =
-    csr_wen && decoded_addr(CSR.CSR_SSC_DELTA_DBLOCKED)
-
-  val ssc_delta_dtlb_miss_fire =
-    csr_wen && decoded_addr(CSR.CSR_SSC_DELTA_DTLB_MISS)
-  
-  val ssc_delta_cycle_wdata_wire   = Wire(UInt(xLen.W))
-  val ssc_delta_instret_wdata_wire = Wire(UInt(xLen.W))
-  val ssc_delta_dmiss_wdata_wire      = Wire(UInt(xLen.W))
-  val ssc_delta_dblocked_wdata_wire   = Wire(UInt(xLen.W))
-  val ssc_delta_dtlb_miss_wdata_wire  = Wire(UInt(xLen.W))
-
-  ssc_delta_cycle_wdata_wire   := 0.U
-  ssc_delta_instret_wdata_wire := 0.U
-  ssc_delta_dmiss_wdata_wire      := 0.U
-  ssc_delta_dblocked_wdata_wire   := 0.U
-  ssc_delta_dtlb_miss_wdata_wire  := 0.U
-
-  when (ssc_delta_cycle_fire) {
-    ssc_delta_cycle_wdata_wire := wdata
-  }
-  when (ssc_delta_instret_fire) {
-    ssc_delta_instret_wdata_wire := wdata
-  }
-  when (ssc_delta_dmiss_fire) {
-    ssc_delta_dmiss_wdata_wire := wdata
-  }
-  when (ssc_delta_dblocked_fire) {
-    ssc_delta_dblocked_wdata_wire := wdata
-  }
-  when (ssc_delta_dtlb_miss_fire) {
-    ssc_delta_dtlb_miss_wdata_wire := wdata
-  }
-  val ssc_delta_time_fire =
-  csr_wen && decoded_addr(CSR.CSR_SSC_DELTA_TIME)
-
-  val ssc_delta_time_wdata_wire = Wire(UInt(xLen.W))
-  ssc_delta_time_wdata_wire := 0.U
-
-  when (ssc_delta_time_fire) {
-    ssc_delta_time_wdata_wire := wdata
-  }
-
   when (csr_wen) {
     val scause_mask = ((BigInt(1) << (xLen-1)) + 31).U /* only implement 5 LSBs and MSB */
     val satp_valid_modes = 0 +: (minPgLevels to pgLevels).map(new PTBR().pgLevelsToMode(_))
@@ -1503,81 +1552,87 @@ class CSRFile(
 
     when (decoded_addr(CSR.CSR_SSC_ENABLE)) {
       reg_ssc_enable := wdata(0)
+      when (wdata(0) && !reg_ssc_enable) { reg_ssc_status := 0.U }
       when (!wdata(0)) {
-        reg_scbase      := 0.U
-        reg_ssc_cursc   := 0.U
-        reg_ssc_stack_sp:= 0.U
-        reg_ssc_nextfree:= 1.U
+        reg_scbaseWord.write(0.U)
+        reg_ssc_curscWord.write(0.U)
+        reg_ssc_arena_topWord.write(0.U)
+        reg_ssc_stack_spWord.write(0.U)
+        reg_ssc_nextfreeWord.write(1.U)
       }
       printf(p"[ssc-enable] en=${wdata(0)}\n")
     }
     when (decoded_addr(CSR.CSR_SSC_CTRL)) {
-      reg_ssc_ctrl := wdata
+      reg_ssc_ctrlWord.writeCSR()
+      when (wdata >= 6.U && wdata <= 9.U && reg_ssc_status === 0.U) {
+        reg_ssc_status := wdata(3,0)
+      }
       printf(p"[ssc-ctrl] cmd=0x${Hexadecimal(wdata)}\n")
     }
-    when (decoded_addr(CSR.CSR_SSC_BASE)) { reg_scbase := wdata }
-    when (decoded_addr(CSR.CSR_SSC_ARG0)) { reg_ssc_arg0 := wdata }
-    when (decoded_addr(CSR.CSR_SSC_ARG1)) { reg_ssc_arg1 := wdata }
-    when (decoded_addr(CSR.CSR_SSC_TYPE)) { reg_ssc_type := wdata }
-    when (decoded_addr(CSR.CSR_SSC_ARG2)) { reg_ssc_arg2 := wdata }
+    when (decoded_addr(CSR.CSR_SSC_ARENA_TOP) && !reg_ssc_enable) { reg_ssc_arena_topWord.writeCSR() }
+    when (decoded_addr(CSR.CSR_SSC_BASE)) { reg_scbaseWord.writeCSR() }
+    when (decoded_addr(CSR.CSR_SSC_ARG0)) { reg_ssc_arg0Word.writeCSR() }
+    when (decoded_addr(CSR.CSR_SSC_ARG1)) { reg_ssc_arg1Word.writeCSR() }
+    when (decoded_addr(CSR.CSR_SSC_TYPE)) { reg_ssc_typeWord.writeCSR() }
+    when (decoded_addr(CSR.CSR_SSC_ARG2)) { reg_ssc_arg2Word.writeCSR() }
 
   when (decoded_addr(CSR.CSR_SSC_SNAP_CYCLE)) {
-    reg_ssc_snap_cycle := wdata
+    reg_ssc_snap_cycleWord.writeCSR()
     printf(p"[ssc-snap] cycle=0x${Hexadecimal(wdata)}\n")
   }
   when (decoded_addr(CSR.CSR_SSC_SNAP_TIME)) {
-    reg_ssc_snap_time := wdata
+    reg_ssc_snap_timeWord.writeCSR()
     printf(p"[ssc-snap] time=0x${Hexadecimal(wdata)}\n")
   }
   when (decoded_addr(CSR.CSR_SSC_SNAP_INSTRET)) {
-    reg_ssc_snap_instret := wdata
+    reg_ssc_snap_instretWord.writeCSR()
     printf(p"[ssc-snap] instret=0x${Hexadecimal(wdata)}\n")
   }
   when (decoded_addr(CSR.CSR_SSC_SNAP_DMISS)) {
-    reg_ssc_snap_dmiss := wdata
+    reg_ssc_snap_dmissWord.writeCSR()
     printf(p"[ssc-snap] dmiss=0x${Hexadecimal(wdata)}\n")
   }
   when (decoded_addr(CSR.CSR_SSC_SNAP_DBLOCKED)) {
-    reg_ssc_snap_dblocked := wdata
+    reg_ssc_snap_dblockedWord.writeCSR()
     printf(p"[ssc-snap] dblocked=0x${Hexadecimal(wdata)}\n")
   }
   when (decoded_addr(CSR.CSR_SSC_SNAP_DTLB_MISS)) {
-    reg_ssc_snap_dtlb_miss := wdata
+    reg_ssc_snap_dtlb_missWord.writeCSR()
     printf(p"[ssc-snap] dtlb_miss=0x${Hexadecimal(wdata)}\n")
   }
 
   when (decoded_addr(CSR.CSR_SSC_DELTA_CYCLE)) {
-    reg_ssc_delta_cycle := wdata
+    reg_ssc_delta_cycleWord.writeCSR()
     printf(p"[ssc-delta] cycle=0x${Hexadecimal(wdata)}\n")
   }
   when (decoded_addr(CSR.CSR_SSC_DELTA_TIME)) {
-    reg_ssc_delta_time := wdata
+    reg_ssc_delta_timeWord.writeCSR()
     printf(p"[ssc-delta] time=0x${Hexadecimal(wdata)}\n")
   }
   when (decoded_addr(CSR.CSR_SSC_DELTA_INSTRET)) {
-    reg_ssc_delta_instret := wdata
+    reg_ssc_delta_instretWord.writeCSR()
     printf(p"[ssc-delta] instret=0x${Hexadecimal(wdata)}\n")
   }
   when (decoded_addr(CSR.CSR_SSC_DELTA_DMISS)) {
-    reg_ssc_delta_dmiss := wdata
+    reg_ssc_delta_dmissWord.writeCSR()
     printf(p"[ssc-delta] dmiss=0x${Hexadecimal(wdata)}\n")
   }
   when (decoded_addr(CSR.CSR_SSC_DELTA_DBLOCKED)) {
-    reg_ssc_delta_dblocked := wdata
+    reg_ssc_delta_dblockedWord.writeCSR()
     printf(p"[ssc-delta] dblocked=0x${Hexadecimal(wdata)}\n")
   }
   when (decoded_addr(CSR.CSR_SSC_DELTA_DTLB_MISS)) {
-    reg_ssc_delta_dtlb_miss := wdata
+    reg_ssc_delta_dtlb_missWord.writeCSR()
     printf(p"[ssc-delta] dtlb_miss=0x${Hexadecimal(wdata)}\n")
   }
 
     
-  when (decoded_addr(CSR.CSR_SSC_BUCKET))     { reg_ssc_bucket := wdata }
-  when (decoded_addr(CSR.CSR_SSC_LOOKUP_HIT)) { reg_ssc_lookup_hit := wdata }
-  when (decoded_addr(CSR.CSR_SSC_LOOKUP_ID))  { reg_ssc_lookup_id := wdata }
-  when (decoded_addr(CSR.CSR_SSC_CURSC))    { reg_ssc_cursc := wdata }
-  when (decoded_addr(CSR.CSR_SSC_STACK_SP)) { reg_ssc_stack_sp := wdata }
-  when (decoded_addr(CSR.CSR_SSC_NEXTFREE)) { reg_ssc_nextfree := wdata }
+  when (decoded_addr(CSR.CSR_SSC_BUCKET))     { reg_ssc_bucketWord.writeCSR() }
+  when (decoded_addr(CSR.CSR_SSC_LOOKUP_HIT)) { reg_ssc_lookup_hitWord.writeCSR() }
+  when (decoded_addr(CSR.CSR_SSC_LOOKUP_ID))  { reg_ssc_lookup_idWord.writeCSR() }
+  when (decoded_addr(CSR.CSR_SSC_CURSC))    { reg_ssc_curscWord.writeCSR() }
+  when (decoded_addr(CSR.CSR_SSC_STACK_SP)) { reg_ssc_stack_spWord.writeCSR() }
+  when (decoded_addr(CSR.CSR_SSC_NEXTFREE)) { reg_ssc_nextfreeWord.writeCSR() }
 
     if (mtvecWritable)
       when (decoded_addr(CSRs.mtvec))  { reg_mtvec := wdata }
@@ -1824,25 +1879,98 @@ class CSRFile(
   }
 
 when (io.ssc_scbase_set_valid) {
-  reg_scbase := io.ssc_scbase_set_data
+  reg_scbaseWord.write(io.ssc_scbase_set_data)
   printf(p"[ssc-base] scbase=0x${Hexadecimal(io.ssc_scbase_set_data)}\n")
 }
 
 when (io.ssc_event_valid) {
-  reg_ssc_arg0 := io.ssc_event_arg0
-  reg_ssc_arg1 := io.ssc_event_arg1
-  reg_ssc_type := io.ssc_event_type
-  reg_ssc_arg2 := io.ssc_event_arg2
+  reg_ssc_arg0Word.write(io.ssc_event_arg0)
+  reg_ssc_arg1Word.write(io.ssc_event_arg1)
+  reg_ssc_typeWord.write(io.ssc_event_type)
+  reg_ssc_arg2Word.write(io.ssc_event_arg2)
   printf(p"[ssc-event] type=0x${Hexadecimal(io.ssc_event_type)} " +
          p"arg0=0x${Hexadecimal(io.ssc_event_arg0)} " +
          p"arg1=0x${Hexadecimal(io.ssc_event_arg1)} " +
          p"arg2=0x${Hexadecimal(io.ssc_event_arg2)}\n")
 }
 
+  // Sample the counters *after* the retiring boundary instruction has updated
+  // them. The interval includes the application's outgoing call/return and
+  // excludes both ROM routines. Memory events use the same clock-edge window.
+  val scHasContext = reg_ssc_enable && reg_ssc_cursc =/= 0.U
+  val scSampleStart = RegNext((io.ssc_resume_application || io.ssc_fast_transfer) && scHasContext, false.B)
+  val scSampleEnd = RegNext(io.ssc_event_valid && scHasContext, false.B)
+
+  // CUR_TIME is a core-cycle proxy on this Rocket. Sample it on the same edge
+  // as cycle instead of introducing a phase offset between the two fields.
+  val scWindowCounters = Seq(
+    (reg_cycle.value, reg_ssc_snap_cycleWord, reg_ssc_delta_cycleWord, CSR.CSR_SSC_DELTA_CYCLE, io.ssc_delta_cycle_we, io.ssc_delta_cycle_wdata),
+    (reg_cycle.value, reg_ssc_snap_timeWord, reg_ssc_delta_timeWord, CSR.CSR_SSC_DELTA_TIME, io.ssc_delta_time_we, io.ssc_delta_time_wdata),
+    (reg_instret.value, reg_ssc_snap_instretWord, reg_ssc_delta_instretWord, CSR.CSR_SSC_DELTA_INSTRET, io.ssc_delta_instret_we, io.ssc_delta_instret_wdata),
+    (io.ssc_cur_dmiss_in, reg_ssc_snap_dmissWord, reg_ssc_delta_dmissWord, CSR.CSR_SSC_DELTA_DMISS, io.ssc_delta_dmiss_we, io.ssc_delta_dmiss_wdata),
+    (io.ssc_cur_dblocked_in, reg_ssc_snap_dblockedWord, reg_ssc_delta_dblockedWord, CSR.CSR_SSC_DELTA_DBLOCKED, io.ssc_delta_dblocked_we, io.ssc_delta_dblocked_wdata),
+    (io.ssc_cur_dtlb_miss_in, reg_ssc_snap_dtlb_missWord, reg_ssc_delta_dtlb_missWord, CSR.CSR_SSC_DELTA_DTLB_MISS, io.ssc_delta_dtlb_miss_we, io.ssc_delta_dtlb_miss_wdata)
+  )
+  val sampledFast = RegNext(io.ssc_fast_transfer, false.B)
+  // Age bounds the SUM of all deferred application windows in either bank.
+  // Count ungated ticks, including stalls. Do not wrap. The next transfer
+  // after expiry uses the ordinary 64-bit settlement and drains both banks.
+  // Direct CSR writes can move the reference counters discontinuously.
+  val edgeReferenceWrite = csr_wen && Seq(CSRs.mcycle, CSRs.minstret,
+    CSR.CSR_SSC_SNAP_CYCLE, CSR.CSR_SSC_SNAP_TIME, CSR.CSR_SSC_SNAP_INSTRET,
+    CSR.CSR_SSC_SNAP_DMISS, CSR.CSR_SSC_SNAP_DBLOCKED, CSR.CSR_SSC_SNAP_DTLB_MISS
+  ).map(a => decoded_addr.getOrElse(a, false.B)).reduce(_ || _)
+  val edgeAgeLimit = (BigInt(1) << edgeBits) - 1
+  val edgeAge = withClock(io.ungated_clock) { RegInit(edgeAgeLimit.U(edgeBits.W)) }
+  when (!reg_ssc_enable || edgeReferenceWrite) { edgeAge := edgeAgeLimit.U }
+    .elsewhen (io.ssc_resume_application) { edgeAge := 0.U }
+    .elsewhen (!edgeAge.andR) { edgeAge := edgeAge + 1.U }
+  io.ssc_fast_safe := edgeAge < (edgeAgeLimit - 1).U
+  // Reserve the outgoing context on the retirement edge. Its counters settle
+  // one cycle later, after that instruction has updated the event sources.
+  val sampledBank0 = RegEnable(useBank0, false.B, io.ssc_fast_transfer)
+  val clearEdge = !reg_ssc_enable ||
+    (ssc_ctrl_fire && wdata === SSAHPMConsts.SC_CTRL_SPILL_DONE.U)
+  when (clearEdge) {
+    bank0Id := 0.U
+    bank1Id := 0.U
+  }.elsewhen (io.ssc_fast_transfer) {
+    when (useBank0) { bank0Id := sourceId }
+      .otherwise { bank1Id := sourceId }
+  }
+  val edgeField = Map(CSR.CSR_SSC_DELTA_CYCLE -> 0, CSR.CSR_SSC_DELTA_INSTRET -> 1,
+    CSR.CSR_SSC_DELTA_DMISS -> 2, CSR.CSR_SSC_DELTA_DBLOCKED -> 3, CSR.CSR_SSC_DELTA_DTLB_MISS -> 4)
+  for ((count, snapshot, delta, address, writeEnable, writeData) <- scWindowCounters) {
+    val difference = count - snapshot.value
+    edgeField.get(address).foreach { i =>
+      val old = Mux(sampledBank0, bank0Sum(i), bank1Sum(i))
+      val sum = old + difference(edgeBits-1, 0)
+      when (clearEdge) {
+        bank0Sum(i) := 0.U
+        bank1Sum(i) := 0.U
+      }.elsewhen (sampledFast) {
+        when (sampledBank0) { bank0Sum(i) := sum }
+          .otherwise { bank1Sum(i) := sum }
+      }
+    }
+    val softwareWrite = csr_wen && decoded_addr(address)
+    when (scSampleStart) { snapshot.write(count) }
+    when (scSampleEnd) { delta.write(difference) }
+    writeEnable := scSampleEnd || softwareWrite
+    writeData := Mux(scSampleEnd, difference, Mux(softwareWrite, wdata, 0.U))
+  }
+
+  when (io.ssc_fast_transfer) {
+    reg_ssc_curscWord.write(io.ssc_fast_dest)
+    // Legal application depths are 0..256.
+    val depth = reg_ssc_stack_sp(log2Ceil(SSAHPMConsts.SC_STACK_DEPTH + 1)-1, 0)
+    reg_ssc_stack_spWord.write(Mux(io.ssc_fast_call, depth + 1.U, depth - 1.U))
+  }
 io.ssc_arg0_out          := reg_ssc_arg0
 io.ssc_arg1_out          := reg_ssc_arg1
 io.ssc_enable_out        := reg_ssc_enable
 io.ssc_base_out          := reg_scbase
+io.ssc_arena_top_out     := reg_ssc_arena_top
 io.ssc_cursc_out         := reg_ssc_cursc
 io.ssc_stack_sp_out      := reg_ssc_stack_sp
 io.ssc_nextfree_out      := reg_ssc_nextfree
@@ -1856,27 +1984,11 @@ io.ssc_ctrl_wdata        := ssc_ctrl_wdata_wire
 io.ssc_delta_cycle_out   := reg_ssc_delta_cycle
 io.ssc_delta_instret_out := reg_ssc_delta_instret
 
-io.ssc_delta_cycle_we    := ssc_delta_cycle_fire
-io.ssc_delta_instret_we  := ssc_delta_instret_fire
-
-io.ssc_delta_cycle_wdata   := ssc_delta_cycle_wdata_wire
-io.ssc_delta_instret_wdata := ssc_delta_instret_wdata_wire
-
 io.ssc_delta_time_out      := reg_ssc_delta_time
-io.ssc_delta_time_we       := ssc_delta_time_fire
-io.ssc_delta_time_wdata    := ssc_delta_time_wdata_wire
 
 io.ssc_delta_dmiss_out      := reg_ssc_delta_dmiss
 io.ssc_delta_dblocked_out   := reg_ssc_delta_dblocked
 io.ssc_delta_dtlb_miss_out  := reg_ssc_delta_dtlb_miss
-
-io.ssc_delta_dmiss_we       := ssc_delta_dmiss_fire
-io.ssc_delta_dblocked_we    := ssc_delta_dblocked_fire
-io.ssc_delta_dtlb_miss_we   := ssc_delta_dtlb_miss_fire
-
-io.ssc_delta_dmiss_wdata      := ssc_delta_dmiss_wdata_wire
-io.ssc_delta_dblocked_wdata   := ssc_delta_dblocked_wdata_wire
-io.ssc_delta_dtlb_miss_wdata  := ssc_delta_dtlb_miss_wdata_wire
 
   def setCustomCSR(io: CustomCSRIO, csr: CustomCSR, reg: UInt) = {
     val mask = csr.mask.U(xLen.W)

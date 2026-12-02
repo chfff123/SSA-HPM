@@ -95,7 +95,7 @@
 /*
  * ============================================================
  * 程序入口
- * 不写任何 SSA-HPM 自定义 CSR
+ * 测试入口显式开启 SSA-HPM，工作负载保持不变
  * ============================================================
  */
 _start:
@@ -108,6 +108,8 @@ _start:
     li   s3, 0
 
     /* 仅这一条 call 触发第一轮透明 session */
+    li   t0, 1
+    csrw 0x7ef, t0
     call TOP
 
     /* TOP 返回后，session 应已经结束并 restore。
@@ -296,6 +298,11 @@ POSTCHECK:
     li   t1, EXPECT_NEXTFREE
     bne  t0, t1, fail_03
 
+    /* Save the completed session before unmonitored lookup helpers use the stack. */
+    csrw 0x7ef, zero
+    li   t0, 0x30000
+    sub  sp, sp, t0
+
     /*
      * 2) SCStack packed 8B entry 检查
      * slot1 应保留 <parent=0, callee=TOP>
@@ -336,19 +343,19 @@ POSTCHECK:
      * A/C/D 路径出现次数 > B/C/D(B) 路径
      * 用 instret 做严格比较最稳
      */
-    LOAD_INSTRET EXPECT_ID_A,   t0
+    LOAD_INSTRET EXPECT_ID_A,   s4
     LOAD_INSTRET EXPECT_ID_B,   t1
-    bgeu t0, t1, 1f
+    bltu t1, s4, 1f
     j    fail_24
 1:
-    LOAD_INSTRET EXPECT_ID_C_A, t0
+    LOAD_INSTRET EXPECT_ID_C_A, s4
     LOAD_INSTRET EXPECT_ID_C_B, t1
-    bgeu t0, t1, 2f
+    bltu t1, s4, 2f
     j    fail_25
 2:
-    LOAD_INSTRET EXPECT_ID_D_A, t0
+    LOAD_INSTRET EXPECT_ID_D_A, s4
     LOAD_INSTRET EXPECT_ID_D_B, t1
-    bgeu t0, t1, 3f
+    bltu t1, s4, 3f
     j    fail_26
 3:
 
@@ -542,39 +549,76 @@ lookup_ctx:
  * ============================================================
  */
 pass:
-    j pass
+    li gp, 1
+    j signal_host
 
-fail_01:  j fail_01
-fail_02:  j fail_02
-fail_03:  j fail_03
-fail_04:  j fail_04
-fail_05:  j fail_05
-fail_06:  j fail_06
-fail_07:  j fail_07
-fail_08:  j fail_08
-fail_09:  j fail_09
-fail_10:  j fail_10
-fail_11:  j fail_11
-fail_12:  j fail_12
-fail_13:  j fail_13
-fail_14:  j fail_14
-fail_15:  j fail_15
-fail_16:  j fail_16
-fail_17:  j fail_17
-fail_18:  j fail_18
-fail_19:  j fail_19
-fail_20:  j fail_20
-fail_21:  j fail_21
-fail_22:  j fail_22
-fail_23:  j fail_23
-fail_24:  j fail_24
-fail_25:  j fail_25
-fail_26:  j fail_26
-fail_27:  j fail_27
-fail_28:  j fail_28
-fail_29:  j fail_29
-fail_30:  j fail_30
-fail_31:  j fail_31
+fail_01: li gp, 3
+    j signal_host
+fail_02: li gp, 5
+    j signal_host
+fail_03: li gp, 7
+    j signal_host
+fail_04: li gp, 9
+    j signal_host
+fail_05: li gp, 11
+    j signal_host
+fail_06: li gp, 13
+    j signal_host
+fail_07: li gp, 15
+    j signal_host
+fail_08: li gp, 17
+    j signal_host
+fail_09: li gp, 19
+    j signal_host
+fail_10: li gp, 21
+    j signal_host
+fail_11: li gp, 23
+    j signal_host
+fail_12: li gp, 25
+    j signal_host
+fail_13: li gp, 27
+    j signal_host
+fail_14: li gp, 29
+    j signal_host
+fail_15: li gp, 31
+    j signal_host
+fail_16: li gp, 33
+    j signal_host
+fail_17: li gp, 35
+    j signal_host
+fail_18: li gp, 37
+    j signal_host
+fail_19: li gp, 39
+    j signal_host
+fail_20: li gp, 41
+    j signal_host
+fail_21: li gp, 43
+    j signal_host
+fail_22: li gp, 45
+    j signal_host
+fail_23: li gp, 47
+    j signal_host
+fail_24: li gp, 49
+    j signal_host
+fail_25: li gp, 51
+    j signal_host
+fail_26: li gp, 53
+    j signal_host
+fail_27: li gp, 55
+    j signal_host
+fail_28: li gp, 57
+    j signal_host
+fail_29: li gp, 59
+    j signal_host
+fail_30: li gp, 61
+    j signal_host
+fail_31: li gp, 63
+    j signal_host
+
+signal_host:
+    la t0, tohost
+    sd gp, 0(t0)
+1:  j 1b
 
     .section .tohost,"aw",@progbits
     .align 6

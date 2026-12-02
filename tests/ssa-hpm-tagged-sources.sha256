@@ -1,0 +1,6 @@
+ee540d5901dd3e21502526ed62b294285910c0b40e5e656edba65c5ddd3d5302  generators/chipyard/src/main/scala/SCCodeTable.scala
+7df4c3fd5ae9c8199a27b92ac35570aabf3f957dc522c57a867f60b47178794c  generators/chipyard/src/main/scala/System.scala
+c31ff2eebc4818fa43a69e0b95eb689a48a5fb933f7aac085d8a5626a611a401  generators/rocket-chip/src/main/scala/rocket/CSR.scala
+0596ee55998a186fc3a52893555fce159e0797f3539b7e75ee3218cb21841ebe  generators/rocket-chip/src/main/scala/rocket/RocketCore.scala
+2e9f3c43f373fb47020b4747f113f1e6beec85e8c517979f4741887dc739ed6e  generators/rocket-chip/src/main/scala/rocket/ssahpm/SSAHPM.scala
+02fa616c9c13cac5a10363a931151954d15f1df82487df1b2aa37971e5d606b9  generators/rocket-chip/src/main/scala/rocket/ssahpm/SsaHpmWordGate.scala
